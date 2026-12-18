@@ -24,3 +24,9 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # Studio targets .NET 10, the long-term support release: move to a new major version by hand, with the project.
+    ignore:
+      - dependency-name: dotnet/sdk
+        update-types: ["version-update:semver-major"]
+      - dependency-name: dotnet/aspnet
+        update-types: ["version-update:semver-major"]
