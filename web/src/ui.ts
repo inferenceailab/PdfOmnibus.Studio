@@ -158,7 +158,9 @@ export interface OptionsForm {
   element: HTMLElement;
   /** The form fields' values, as the API takes them. */
   values(): Record<string, string>;
-  files(): Record<string, File>;
+  files(): Record<string, File[]>;
+  /** Fills the options that take a value from the file, from the info tool's answer; null empties them while a file is read. */
+  prefill(info: Record<string, unknown> | null): void;
   /** The first required option left empty, if any. */
   missing(): ToolOption | undefined;
 }
@@ -166,7 +168,8 @@ export interface OptionsForm {
 /** Fields for a tool's options, leaving out those a screen handles itself. */
 export function optionsForm(tool: ToolInfo, skip: string[] = []): OptionsForm {
   const element = h("div", { class: "options" });
-  const readers = new Map<string, () => string | File | undefined>();
+  const readers = new Map<string, () => string | File[] | undefined>();
+  const prefills = new Map<string, HTMLInputElement>();
   const fields = new Map<ToolOption, HTMLElement>();
 
   for (const option of tool.options.filter((o) => !skip.includes(o.name))) {
@@ -207,8 +210,8 @@ export function optionsForm(tool: ToolInfo, skip: string[] = []): OptionsForm {
         break;
       }
       case "file": {
-        const input = h("input", { type: "file", id, accept: option.accept, "aria-describedby": described });
-        readers.set(option.name, () => input.files?.[0]);
+        const input = h("input", { type: "file", id, accept: option.accept, multiple: option.multiple, "aria-describedby": described });
+        readers.set(option.name, () => (input.files && input.files.length > 0 ? [...input.files] : undefined));
         field = h("div", { class: "field" }, h("label", { for: id }, option.label), input, help);
         break;
       }
@@ -239,9 +242,20 @@ export function optionsForm(tool: ToolInfo, skip: string[] = []): OptionsForm {
           autocomplete: option.kind === "password" ? "new-password" : "off",
           "aria-describedby": described,
         });
-        readers.set(option.name, () => input.value.trim() || undefined);
+        if (option.prefill) {
+          // Once the file's value is shown or the field is edited, it is sent even when empty, as "remove
+          // this value". Before that an empty field is left out, so a file that couldn't be read loses nothing.
+          prefills.set(option.prefill, input);
+          input.addEventListener("input", () => {
+            input.dataset.known = "edited";
+          });
+          readers.set(option.name, () => (input.dataset.known ? input.value.trim() : input.value.trim() || undefined));
+        } else {
+          readers.set(option.name, () => input.value.trim() || undefined);
+        }
+
         // A field with a default is filled in already: only one without may be left empty.
-        const optional = !option.required && option.default === undefined;
+        const optional = !option.required && option.default === undefined && !option.prefill;
         field = h("div", { class: "field" }, h("label", { for: id }, option.label, optional ? h("span", { class: "help" }, " (optional)") : ""), input, help);
       }
     }
@@ -279,15 +293,32 @@ export function optionsForm(tool: ToolInfo, skip: string[] = []): OptionsForm {
       return values;
     },
     files: () => {
-      const files: Record<string, File> = {};
+      const files: Record<string, File[]> = {};
       for (const [name, read] of readers) {
         const value = read();
-        if (value instanceof File && visible(name)) {
+        if (Array.isArray(value) && visible(name)) {
           files[name] = value;
         }
       }
 
       return files;
+    },
+    prefill: (info) => {
+      for (const [key, input] of prefills) {
+        if (info === null) {
+          input.value = "";
+          delete input.dataset.known;
+          continue;
+        }
+
+        if (input.dataset.known === "edited") {
+          continue;
+        }
+
+        const value = info[key];
+        input.dataset.known = "file";
+        input.value = typeof value === "string" ? value : "";
+      }
     },
     missing: () => [...fields].find(([option, field]) => option.required && !field.hidden && readers.get(option.name)?.() === undefined)?.[0],
   };

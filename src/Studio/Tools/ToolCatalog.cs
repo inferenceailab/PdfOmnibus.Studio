@@ -10,7 +10,7 @@ internal sealed class ToolCatalog
         IPdfTool[] tools =
         [
             new MergeTool(), new SplitTool(), new OrganizeTool(), new RotateTool(), new RemovePagesTool(), new ExtractPagesTool(), new PageLabelsTool(),
-            new WatermarkTool(), new StampTool(), new PageNumbersTool(),
+            new WatermarkTool(), new StampTool(), new PageNumbersTool(), new MetadataTool(), new AttachTool(), new ExtractAttachmentsTool(),
             new CropTool(), new PageSizeTool(), new PagesPerSheetTool(), new BookletTool(),
             new RedactTool(), new ProtectTool(), new UnlockTool(), new SignTool(), new VerifySignaturesTool(), new SanitizeTool(),
             new FillFormTool(), new FlattenTool(), new FormFieldsTool(),

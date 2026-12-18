@@ -15,6 +15,8 @@ export interface ToolOption {
   when?: string;
   min?: number;
   max?: number;
+  multiple?: boolean;
+  prefill?: string;
 }
 
 export interface ToolInfo {
@@ -58,7 +60,7 @@ export function listTools(): Promise<ToolInfo[]> {
   return tools;
 }
 
-export async function runTool(id: string, files: File[], values: Record<string, string>, optionFiles: Record<string, File> = {}): Promise<ToolOutput> {
+export async function runTool(id: string, files: File[], values: Record<string, string>, optionFiles: Record<string, File[]> = {}): Promise<ToolOutput> {
   const form = new FormData();
   for (const file of files) {
     form.append("files", file, file.name);
@@ -68,8 +70,10 @@ export async function runTool(id: string, files: File[], values: Record<string, 
     form.append(name, value);
   }
 
-  for (const [name, file] of Object.entries(optionFiles)) {
-    form.append(name, file, file.name);
+  for (const [name, chosen] of Object.entries(optionFiles)) {
+    for (const file of chosen) {
+      form.append(name, file, file.name);
+    }
   }
 
   let response: Response;

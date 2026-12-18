@@ -60,7 +60,7 @@ internal static class Api
         }
 
         var files = new List<InputFile>();
-        var optionFiles = new Dictionary<string, InputFile>(StringComparer.Ordinal);
+        var optionFiles = new Dictionary<string, List<InputFile>>(StringComparer.Ordinal);
         foreach (IFormFile file in form.Files)
         {
             using var buffer = new MemoryStream((int)Math.Min(file.Length, int.MaxValue));
@@ -70,9 +70,13 @@ internal static class Api
             {
                 files.Add(input);
             }
+            else if (optionFiles.TryGetValue(file.Name, out List<InputFile>? list))
+            {
+                list.Add(input);
+            }
             else
             {
-                optionFiles[file.Name] = input;
+                optionFiles[file.Name] = [input];
             }
         }
 

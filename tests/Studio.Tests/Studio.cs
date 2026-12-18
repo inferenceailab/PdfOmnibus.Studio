@@ -68,15 +68,19 @@ internal static class Studio
     }
 
     /// <summary>A tool run with files of its options as well, such as a watermark's image.</summary>
-    public static async Task<Answer> Run(HttpClient client, string tool, (string Name, byte[] Data) file, IEnumerable<(string Option, byte[] Data)> optionFiles, params (string Name, string Value)[] options)
+    public static Task<Answer> Run(HttpClient client, string tool, (string Name, byte[] Data) file, IEnumerable<(string Option, byte[] Data)> optionFiles, params (string Name, string Value)[] options) =>
+        Run(client, tool, file, optionFiles.Select(f => (f.Option, f.Option + ".png", f.Data)), options);
+
+    /// <summary>Sends a PDF and files in option fields, each under the name given; a field may come several times.</summary>
+    public static async Task<Answer> Run(HttpClient client, string tool, (string Name, byte[] Data) file, IEnumerable<(string Option, string FileName, byte[] Data)> optionFiles, params (string Name, string Value)[] options)
     {
         using var form = new MultipartFormDataContent();
         var content = new ByteArrayContent(file.Data);
         content.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
         form.Add(content, "files", file.Name);
-        foreach ((string option, byte[] data) in optionFiles)
+        foreach ((string option, string fileName, byte[] data) in optionFiles)
         {
-            form.Add(new ByteArrayContent(data), option, option + ".png");
+            form.Add(new ByteArrayContent(data), option, fileName);
         }
 
         foreach ((string name, string value) in options)
