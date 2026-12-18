@@ -13,6 +13,7 @@ const paths: Record<string, string[]> = {
   watermark: [sheet, "M8 17l8-8", "M10 17l6-6"],
   stamp: [sheet, "M9 9h6v4H9z", "M8 16h8"],
   "page-numbers": [sheet, "M11 16h2", "M12 13v-1"],
+  pipeline: ["M4 6h6v5H4z", "M14 13h6v5h-6z", "M10 8.5h4v7", "M12 13.5l2 2 2-2"],
   metadata: [sheet, "M9 10h6", "M9 13h6", "M9 16h3", "M15 16h0"],
   attach: [sheet, "M14 10l-4 4a1.5 1.5 0 0 0 2 2l5-5a3 3 0 0 0-4-4l-5 5"],
   "extract-attachments": [sheet, "M12 10v7", "M9 14l3 3 3-3", "M9 8h6"],

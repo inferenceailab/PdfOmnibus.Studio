@@ -166,14 +166,15 @@ export interface OptionsForm {
 }
 
 /** Fields for a tool's options, leaving out those a screen handles itself. */
-export function optionsForm(tool: ToolInfo, skip: string[] = []): OptionsForm {
+/** The tool's options as form fields; idPrefix keeps ids apart when a page shows a tool's options twice. */
+export function optionsForm(tool: ToolInfo, skip: string[] = [], idPrefix = tool.id): OptionsForm {
   const element = h("div", { class: "options" });
   const readers = new Map<string, () => string | File[] | undefined>();
   const prefills = new Map<string, HTMLInputElement>();
   const fields = new Map<ToolOption, HTMLElement>();
 
   for (const option of tool.options.filter((o) => !skip.includes(o.name))) {
-    const id = `${tool.id}-${option.name}`;
+    const id = `${idPrefix}-${option.name}`;
     const help = option.help ? h("span", { class: "help", id: `${id}-help` }, option.help) : null;
     const described = option.help ? `${id}-help` : undefined;
     let field: HTMLElement;

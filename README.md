@@ -26,6 +26,7 @@ non-root user on the chiseled .NET runtime image, which has no shell.
 | Security | Redact, add a password, remove a password, sign with a certificate, check signatures, clean up |
 | Forms | Fill in a form, flatten |
 | Convert | HTML to PDF, PDF to text, PDF info |
+| Automate | Several tools in a row, such as crop, then number the pages, then add a password |
 
 ![Redaction: areas drawn on the page and text to remove](docs/redact.png)
 
@@ -56,6 +57,18 @@ The response body is the result: a PDF, a ZIP file, JSON or text. What the tool 
 redaction removed, comes as base64-encoded JSON in the `X-Tool-Report` header. Problems come as
 [problem details](https://www.rfc-editor.org/rfc/rfc9457) with status 400 (a problem with the request or the file),
 413 (too large), 422 (a file PdfOmnibus can't process) or 503 (too many requests at once).
+
+The `pipeline` tool runs up to 10 tools in a row in one request, each on what the one before made. `steps` lists them
+with their options; a file an option takes goes in a field named `step{n}.{option}`, counting from 1. Every step is
+checked before the first runs. Tools that give a ZIP file, JSON or text can only be last, and merge only first.
+
+```sh
+curl -F files=@report.pdf http://localhost:8080/api/tools/pipeline -o out.pdf \
+  -F 'steps=[{"tool":"crop"},{"tool":"stamp","options":{"kind":"image"}},{"tool":"protect","options":{"userPassword":"s3cret"}}]' \
+  -F step2.image=@logo.png
+```
+
+The report lists each step with its own report.
 
 ## Settings
 

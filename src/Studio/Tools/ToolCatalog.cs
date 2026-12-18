@@ -15,6 +15,7 @@ internal sealed class ToolCatalog
             new RedactTool(), new ProtectTool(), new UnlockTool(), new SignTool(), new VerifySignaturesTool(), new SanitizeTool(),
             new FillFormTool(), new FlattenTool(), new FormFieldsTool(),
             new HtmlToPdfTool(), new PdfToTextTool(), new InfoTool(),
+            new PipelineTool(Find),
         ];
         All = tools;
         _tools = tools.ToDictionary(t => t.Info.Id, StringComparer.Ordinal);

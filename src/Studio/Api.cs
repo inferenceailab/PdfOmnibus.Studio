@@ -110,9 +110,12 @@ internal static class Api
         }
         catch (Exception error) when (error is not OperationCanceledException)
         {
+            // A pipeline step names itself; the cause is what the tool ran into.
+            (string who, Exception cause) = error is PipelineStepException step ? (step.Step, step.InnerException!) : (info.Name, error);
+
             // The message may quote the file; the log keeps only what failed, never content.
-            logger.LogError("Tool {Tool} failed: {Type}", id, error.GetType().FullName);
-            return Problem(StatusCodes.Status422UnprocessableEntity, $"{info.Name} couldn't process this file ({error.GetType().Name}: {Truncate(error.Message)}).");
+            logger.LogError("Tool {Tool} failed: {Who}: {Type}", id, who, cause.GetType().FullName);
+            return Problem(StatusCodes.Status422UnprocessableEntity, $"{who} couldn't process this file ({cause.GetType().Name}: {Truncate(cause.Message)}).");
         }
     }
 

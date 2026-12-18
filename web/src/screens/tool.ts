@@ -78,7 +78,8 @@ export function showResult(tool: ToolInfo, output: ToolOutput): Child[] {
   }
 }
 
-function details(id: string, report: Record<string, unknown>): Child[] {
+/** Lines that say what a tool did, from its report. */
+export function details(id: string, report: Record<string, unknown>): Child[] {
   const warnings = Array.isArray(report.warnings) ? (report.warnings as string[]) : [];
   const lines: Child[] = [];
   if (id === "split" && typeof report.files === "number") {

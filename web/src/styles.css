@@ -930,3 +930,102 @@ fieldset.field {
     transition: none !important;
   }
 }
+
+/* Several tools in a row: the files, then one card per step, joined by a line through the step numbers. */
+.pipeline {
+  display: grid;
+  gap: 22px;
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.step {
+  position: relative;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 14px 18px 18px;
+}
+
+.step + .step::before {
+  content: "";
+  position: absolute;
+  left: 31px;
+  top: -17px;
+  height: 16px;
+  border-left: 2px solid var(--graphite);
+}
+
+.empty-step {
+  border-style: dashed;
+  background: transparent;
+  color: var(--graphite);
+  padding: 18px;
+}
+
+.step-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.step-head h3 {
+  margin: 0 auto 0 0;
+  font-size: var(--step1);
+}
+
+.step-head > .icon {
+  width: 20px;
+  height: 20px;
+  color: var(--graphite);
+}
+
+.step-number {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  font-size: var(--step-1);
+  flex: none;
+}
+
+.step .options {
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  align-items: start;
+}
+
+.add-row {
+  display: flex;
+  gap: 10px;
+}
+
+.add-row select {
+  flex: 1;
+}
+
+.flow {
+  margin: 0;
+  font-weight: 600;
+}
+
+.step-results {
+  margin: 0;
+  padding-left: 1.4em;
+  display: grid;
+  gap: 8px;
+}
+
+.step-results p {
+  margin: 4px 0 0;
+}
