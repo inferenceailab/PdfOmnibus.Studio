@@ -29,8 +29,8 @@ internal sealed class FakeRunner(Func<ProgramCall, ProgramRun> act) : IProgramRu
         return act(call);
     }
 
-    /// <summary>Programs that all "exist", run by this runner.</summary>
-    public Programs Programs => new("/usr/bin/soffice", "/usr/bin/pdftoppm", "/usr/bin/tesseract", this, TimeSpan.FromSeconds(30));
+    /// <summary>Programs that all "exist", run by this runner, with Tesseract knowing German and English, in its order (by code).</summary>
+    public Programs Programs => new("/usr/bin/soffice", "/usr/bin/pdftoppm", "/usr/bin/tesseract", this, TimeSpan.FromSeconds(30), ["deu", "eng"]);
 
     public static ProgramRun Done => new(0, "", "");
 }

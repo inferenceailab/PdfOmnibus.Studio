@@ -130,6 +130,11 @@ export function details(id: string, report: Record<string, unknown>): Child[] {
     lines.push(h("p", {}, `On ${plural(report.pages, "page")}.`));
   }
 
+  if (id === "ocr" && typeof report.pages === "number" && typeof report.words === "number") {
+    const skipped = Array.isArray(report.skipped) && report.skipped.length > 0 ? ` ${plural(report.skipped.length, "page")} already had text and ${report.skipped.length === 1 ? "was" : "were"} left as ${report.skipped.length === 1 ? "it was" : "they were"}.` : "";
+    lines.push(h("p", {}, `${plural(report.words, "word")} found on ${plural(report.pages, "page")}.${skipped}`));
+  }
+
   if (id === "sanitize" && typeof report.attachmentsBefore === "number" && report.attachmentsBefore > 0) {
     lines.push(h("p", {}, `${plural(report.attachmentsBefore, "attached file")} removed.`));
   }

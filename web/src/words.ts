@@ -29,6 +29,7 @@ const actions: Record<string, [button: string, done: string]> = {
   flatten: ["Flatten PDF", "Flattened"],
   "html-to-pdf": ["Convert to PDF", "Converted"],
   "office-to-pdf": ["Convert to PDF", "Converted"],
+  ocr: ["Read the text", "Text added"],
   "pdf-to-text": ["Get text", "Text extracted"],
   info: ["Show info", "File info"],
 };

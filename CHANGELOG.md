@@ -6,10 +6,15 @@
   RTF and CSV files, with LibreOffice. A CSV file is split by the separator its first line uses. Optionally, each
   spreadsheet sheet on one page. Each file goes only to the reader its type names; macros, embedded objects, link
   updates and web addresses are off.
+- Make searchable (OCR): Tesseract reads scanned pages, and their text is laid over each page, invisible, where the
+  words are, so it can be searched, selected and copied; the scan itself isn't changed. Turned and cropped pages
+  too. Pages that already have text are left as they are unless asked; several languages at once; large pages are
+  read at fewer dots per inch. Up to `Studio__MaxOcrPages` (200) pages a request.
 - A second Docker image, `ghcr.io/inferenceailab/pdfomnibus-studio:full` (about 1 GB), with LibreOffice and fonts
-  with the widths of Calibri, Cambria, Arial and Times New Roman. In the small image, tools that need a program it
+  with the widths of Calibri, Cambria, Arial and Times New Roman, and Tesseract with seven languages. In the small image, tools that need a program it
   doesn't have are listed as not on this server, and the API answers 501 with where to get them.
-- Settings `Studio__Soffice` and `Studio__ProgramTimeoutSeconds`. Outside programs are stopped when the caller goes away.
+- Settings `Studio__Soffice`, `Studio__Tesseract`, `Studio__Pdftoppm`, `Studio__MaxOcrPages` and
+  `Studio__ProgramTimeoutSeconds`. Outside programs are stopped when the caller goes away.
 
 ## 0.1.0 (2026-12-18)
 

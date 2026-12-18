@@ -14,7 +14,7 @@ internal sealed class ToolCatalog
             new CropTool(), new PageSizeTool(), new PagesPerSheetTool(), new BookletTool(),
             new RedactTool(), new ProtectTool(), new UnlockTool(), new SignTool(), new VerifySignaturesTool(), new SanitizeTool(),
             new FillFormTool(), new FlattenTool(), new FormFieldsTool(),
-            new HtmlToPdfTool(), new OfficeToPdfTool(programs), new PdfToTextTool(), new InfoTool(),
+            new HtmlToPdfTool(), new OfficeToPdfTool(programs), new OcrTool(programs), new PdfToTextTool(), new InfoTool(),
             new PipelineTool(Find),
         ];
         All = tools;

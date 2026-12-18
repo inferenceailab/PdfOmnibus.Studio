@@ -31,6 +31,7 @@ const paths: Record<string, string[]> = {
   flatten: ["M4 8l8-4 8 4-8 4z", "M4 12l8 4 8-4", "M4 16l8 4 8-4"],
   "html-to-pdf": [sheet, "M10 11l-2 2.5 2 2.5", "M14 11l2 2.5-2 2.5"],
   "office-to-pdf": [sheet, "M9 10h6v7H9z", "M9 13.5h6", "M12 10v7"],
+  ocr: [sheet, "M9 11h6", "M9 14h6", "M9 17h3", "M4 9V5h4", "M20 9V5h-4"],
   "pdf-to-text": [sheet, "M9 10h6", "M12 10v8"],
   info: [sheet, "M12 11v6", "M12 8v.5"],
 };

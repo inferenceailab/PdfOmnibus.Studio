@@ -5,7 +5,7 @@
 #   bash .github/scripts/image-metadata.sh full
 set -eu
 case "$1" in
-  full) title="PdfOmnibus Studio (full)"; description="PDF tools in the browser, on your own server, with Office to PDF" ;;
+  full) title="PdfOmnibus Studio (full)"; description="PDF tools in the browser, on your own server, with Office to PDF and OCR" ;;
   *) title="PdfOmnibus Studio"; description="PDF tools in the browser, on your own server" ;;
 esac
 echo "org.opencontainers.image.title=$title"
