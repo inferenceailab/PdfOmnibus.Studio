@@ -8,4 +8,4 @@ notes="$(awk -v heading="## $version" '
   /^## / { inside = ($0 == heading || index($0, heading " ") == 1); next }
   inside' "$(dirname "$0")/../../CHANGELOG.md" | sed '/./,$!d')"
 test -n "$notes" || { echo "CHANGELOG.md has no section for $version" >&2; exit 1; }
-printf '%s\n\nRun it:\n\n```sh\ndocker run --rm -p 8080:8080 ghcr.io/inferenceailab/pdfomnibus-studio:%s\n```\n\nWith Office to PDF, in a larger image:\n\n```sh\ndocker run --rm -p 8080:8080 ghcr.io/inferenceailab/pdfomnibus-studio:%s-full\n```\n' "$notes" "$version" "$version"
+printf '%s\n\nRun it:\n\n```sh\ndocker run --rm -p 8080:8080 ghcr.io/inferenceailab/pdfomnibus-studio:%s\n```\n\nWith Office to PDF and OCR, in a larger image:\n\n```sh\ndocker run --rm -p 8080:8080 ghcr.io/inferenceailab/pdfomnibus-studio:%s-full\n```\n' "$notes" "$version" "$version"
