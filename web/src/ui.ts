@@ -200,6 +200,12 @@ export function optionsForm(tool: ToolInfo, skip: string[] = []): OptionsForm {
 
         break;
       }
+      case "color": {
+        const input = h("input", { type: "color", id, value: option.default ?? "#000000", "aria-describedby": described });
+        readers.set(option.name, () => input.value);
+        field = h("div", { class: "field" }, h("label", { for: id }, option.label), input, help);
+        break;
+      }
       case "file": {
         const input = h("input", { type: "file", id, accept: option.accept, "aria-describedby": described });
         readers.set(option.name, () => input.files?.[0]);
@@ -228,12 +234,15 @@ export function optionsForm(tool: ToolInfo, skip: string[] = []): OptionsForm {
           class: option.kind === "pages" ? "mono" : "",
           placeholder: option.kind === "pages" ? option.default ?? "1-3, 5" : "",
           value: option.kind === "number" ? option.default ?? "" : "",
-          min: option.kind === "number" ? 1 : undefined,
+          min: option.kind === "number" ? option.min ?? 1 : undefined,
+          max: option.kind === "number" ? option.max : undefined,
           autocomplete: option.kind === "password" ? "new-password" : "off",
           "aria-describedby": described,
         });
         readers.set(option.name, () => input.value.trim() || undefined);
-        field = h("div", { class: "field" }, h("label", { for: id }, option.label, option.required ? "" : h("span", { class: "help" }, " (optional)")), input, help);
+        // A field with a default is filled in already: only one without may be left empty.
+        const optional = !option.required && option.default === undefined;
+        field = h("div", { class: "field" }, h("label", { for: id }, option.label, optional ? h("span", { class: "help" }, " (optional)") : ""), input, help);
       }
     }
 
@@ -273,7 +282,7 @@ export function optionsForm(tool: ToolInfo, skip: string[] = []): OptionsForm {
       const files: Record<string, File> = {};
       for (const [name, read] of readers) {
         const value = read();
-        if (value instanceof File) {
+        if (value instanceof File && visible(name)) {
           files[name] = value;
         }
       }

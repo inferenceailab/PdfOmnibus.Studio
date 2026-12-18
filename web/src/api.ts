@@ -1,6 +1,6 @@
 // The server's REST API: GET /api/tools and POST /api/tools/{id}.
 
-export type OptionKind = "text" | "longText" | "password" | "number" | "boolean" | "choice" | "pages" | "file" | "json";
+export type OptionKind = "text" | "longText" | "password" | "number" | "boolean" | "choice" | "pages" | "file" | "json" | "color";
 
 export interface ToolOption {
   name: string;
@@ -13,6 +13,8 @@ export interface ToolOption {
   accept?: string;
   widget?: string;
   when?: string;
+  min?: number;
+  max?: number;
 }
 
 export interface ToolInfo {

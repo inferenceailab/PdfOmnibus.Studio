@@ -47,6 +47,18 @@ internal sealed class ToolRequest(
         return value;
     }
 
+    /// <summary>A color as #RRGGBB, as a color picker sends it.</summary>
+    public Content.Color Color(string name, string fallback)
+    {
+        string text = Text(name)?.Trim() ?? fallback;
+        if (text.Length != 7 || text[0] != '#' || !text[1..].All(char.IsAsciiHexDigit))
+        {
+            throw new ToolException($"\"{name}\" must be a color as #RRGGBB, such as #808080, not \"{text}\".");
+        }
+
+        return Content.Color.FromHex(text);
+    }
+
     /// <summary>A JSON field, read with the API's JSON settings (camelCase names).</summary>
     public T Json<T>(string name)
     {

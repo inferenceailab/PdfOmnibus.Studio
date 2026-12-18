@@ -19,6 +19,7 @@ internal enum OptionKind
     Pages,
     File,
     Json,
+    Color,
 }
 
 /// <summary>One value of a <see cref="OptionKind.Choice"/> option.</summary>
@@ -45,6 +46,12 @@ internal sealed record ToolOption(string Name, string Label, OptionKind Kind)
 
     /// <summary>Shown only while another option has a value, as "mode=every".</summary>
     public string? When { get; init; }
+
+    /// <summary>For <see cref="OptionKind.Number"/>: the smallest and largest value the tool takes.</summary>
+    public int? Min { get; init; }
+
+    /// <inheritdoc cref="Min"/>
+    public int? Max { get; init; }
 }
 
 /// <summary>A tool as GET /api/tools lists it.</summary>

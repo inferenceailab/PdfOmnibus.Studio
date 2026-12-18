@@ -67,6 +67,26 @@ internal static class Studio
         return await Send(client, tool, form);
     }
 
+    /// <summary>A tool run with files of its options as well, such as a watermark's image.</summary>
+    public static async Task<Answer> Run(HttpClient client, string tool, (string Name, byte[] Data) file, IEnumerable<(string Option, byte[] Data)> optionFiles, params (string Name, string Value)[] options)
+    {
+        using var form = new MultipartFormDataContent();
+        var content = new ByteArrayContent(file.Data);
+        content.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
+        form.Add(content, "files", file.Name);
+        foreach ((string option, byte[] data) in optionFiles)
+        {
+            form.Add(new ByteArrayContent(data), option, option + ".png");
+        }
+
+        foreach ((string name, string value) in options)
+        {
+            form.Add(new StringContent(value), name);
+        }
+
+        return await Send(client, tool, form);
+    }
+
     public static async Task<Answer> Send(HttpClient client, string tool, HttpContent content)
     {
         using HttpResponseMessage response = await client.PostAsync($"/api/tools/{tool}", content);

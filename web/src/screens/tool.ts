@@ -73,6 +73,10 @@ function details(id: string, report: Record<string, unknown>): Child[] {
     lines.push(h("p", {}, `${plural(report.flattened, "field or comment", "fields and comments")} drawn into the pages.`));
   }
 
+  if ((id === "watermark" || id === "stamp" || id === "page-numbers") && typeof report.pages === "number") {
+    lines.push(h("p", {}, `On ${plural(report.pages, "page")}.`));
+  }
+
   if (id === "sanitize" && typeof report.attachmentsBefore === "number" && report.attachmentsBefore > 0) {
     lines.push(h("p", {}, `${plural(report.attachmentsBefore, "attached file")} removed.`));
   }
