@@ -12,8 +12,7 @@ internal readonly record struct PageSpace(double Width, double Height, double A,
 {
     public static PageSpace Of(PdfDocument document, PdfPage page)
     {
-        var media = new Box(page.Left, page.Bottom, page.Left + page.Width, page.Bottom + page.Height);
-        Box box = Inherited(document, page, "CropBox") is { } crop && crop.Intersect(media) is { } visible ? visible : media;
+        Box box = Visible(document, page);
         double w = box.Right - box.Left, h = box.Top - box.Bottom;
 
         // The viewer turns the page clockwise; drawing turns the other way first, so it comes out upright.
@@ -24,6 +23,13 @@ internal readonly record struct PageSpace(double Width, double Height, double A,
             270 => new(h, w, 0, -1, 1, 0, box.Left, box.Top),
             _ => new(w, h, 1, 0, 0, 1, box.Left, box.Bottom),
         };
+    }
+
+    /// <summary>The part of the page a viewer shows, in the page's own coordinates: its crop box within its media box.</summary>
+    public static Box Visible(PdfDocument document, PdfPage page)
+    {
+        var media = new Box(page.Left, page.Bottom, page.Left + page.Width, page.Bottom + page.Height);
+        return Inherited(document, page, "CropBox") is { } crop && crop.Intersect(media) is { } visible ? visible : media;
     }
 
     /// <summary>Saves the graphics state and moves to the shown page's coordinates; end with RestoreState.</summary>
@@ -66,4 +72,6 @@ internal readonly record struct Box(double Left, double Bottom, double Right, do
         var result = new Box(Math.Max(Left, other.Left), Math.Max(Bottom, other.Bottom), Math.Min(Right, other.Right), Math.Min(Top, other.Top));
         return result.Right - result.Left > 1 && result.Top - result.Bottom > 1 ? result : null;
     }
+
+    public Box Grow(double by) => new(Left - by, Bottom - by, Right + by, Top + by);
 }
