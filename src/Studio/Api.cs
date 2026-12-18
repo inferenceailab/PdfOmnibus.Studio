@@ -39,6 +39,11 @@ internal static class Api
             return Problem(StatusCodes.Status404NotFound, $"There is no tool \"{id}\". GET /api/tools lists them.");
         }
 
+        if (tool.Info.Unavailable is { } why)
+        {
+            return Problem(StatusCodes.Status501NotImplemented, why);
+        }
+
         HttpRequest request = context.Request;
         if (!request.HasFormContentType)
         {
@@ -88,7 +93,7 @@ internal static class Api
         }
 
         var values = form.ToDictionary(f => f.Key, f => f.Value.ToString(), StringComparer.Ordinal);
-        var toolRequest = new ToolRequest(files, values, optionFiles, limits);
+        var toolRequest = new ToolRequest(files, values, optionFiles, limits, context.RequestAborted);
         ILogger logger = loggers.CreateLogger("PdfOmnibus.Studio.Tools");
         try
         {

@@ -5,7 +5,10 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using PdfOmnibus.Fonts;
+using PdfOmnibus.Studio.Tools;
 
 namespace PdfOmnibus.Studio.Tests;
 
@@ -13,10 +16,18 @@ namespace PdfOmnibus.Studio.Tests;
 public sealed class StudioFactory : WebApplicationFactory<Program>
 {
     private readonly Dictionary<string, string?> _settings = new(StringComparer.Ordinal);
+    private Programs? _programs;
 
     public StudioFactory With(string key, string value)
     {
         _settings[key] = value;
+        return this;
+    }
+
+    /// <summary>Outside programs of the test's choosing, such as a <see cref="FakeRunner"/>.</summary>
+    internal StudioFactory With(Programs programs)
+    {
+        _programs = programs;
         return this;
     }
 
@@ -25,6 +36,11 @@ public sealed class StudioFactory : WebApplicationFactory<Program>
         foreach ((string key, string? value) in _settings)
         {
             builder.UseSetting(key, value);
+        }
+
+        if (_programs is { } programs)
+        {
+            builder.ConfigureTestServices(services => services.AddSingleton(programs));
         }
     }
 }
@@ -55,7 +71,7 @@ internal static class Studio
         foreach ((string name, byte[] data) in files)
         {
             var content = new ByteArrayContent(data);
-            content.Headers.ContentType = new MediaTypeHeaderValue(name.EndsWith(".html", StringComparison.Ordinal) ? "text/html" : "application/pdf");
+            content.Headers.ContentType = new MediaTypeHeaderValue(name.EndsWith(".html", StringComparison.Ordinal) ? "text/html" : name.EndsWith(".pdf", StringComparison.Ordinal) ? "application/pdf" : "application/octet-stream");
             form.Add(content, "files", name);
         }
 

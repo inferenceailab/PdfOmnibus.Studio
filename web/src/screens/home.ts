@@ -37,7 +37,18 @@ export function homeScreen(root: HTMLElement, tools: ToolInfo[]): void {
             "ul",
             { class: "tools" },
             inCategory.map((tool) =>
-              h("li", {}, h("a", { class: "tool marks", href: `#/tool/${tool.id}` }, icon(toolIcon(tool.id)), h("strong", {}, tool.name), h("span", {}, tool.description))),
+              h(
+                "li",
+                {},
+                h(
+                  "a",
+                  { class: tool.unavailable ? "tool marks unavailable" : "tool marks", href: `#/tool/${tool.id}` },
+                  icon(toolIcon(tool.id)),
+                  h("strong", {}, tool.name),
+                  h("span", {}, tool.description),
+                  tool.unavailable && h("em", {}, "Not on this server"),
+                ),
+              ),
             ),
           ),
         ),

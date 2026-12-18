@@ -28,6 +28,7 @@ const actions: Record<string, [button: string, done: string]> = {
   "fill-form": ["Fill in form", "Form filled in"],
   flatten: ["Flatten PDF", "Flattened"],
   "html-to-pdf": ["Convert to PDF", "Converted"],
+  "office-to-pdf": ["Convert to PDF", "Converted"],
   "pdf-to-text": ["Get text", "Text extracted"],
   info: ["Show info", "File info"],
 };

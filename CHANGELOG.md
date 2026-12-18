@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 (unreleased)
+
+- Office to PDF: Word (.docx, .doc), Excel (.xlsx, .xls), PowerPoint (.pptx, .ppt), OpenDocument (.odt, .ods, .odp),
+  RTF and CSV files, with LibreOffice. A CSV file is split by the separator its first line uses. Optionally, each
+  spreadsheet sheet on one page. Each file goes only to the reader its type names; macros, embedded objects, link
+  updates and web addresses are off.
+- A second Docker image, `ghcr.io/inferenceailab/pdfomnibus-studio:full` (about 1 GB), with LibreOffice and fonts
+  with the widths of Calibri, Cambria, Arial and Times New Roman. In the small image, tools that need a program it
+  doesn't have are listed as not on this server, and the API answers 501 with where to get them.
+- Settings `Studio__Soffice` and `Studio__ProgramTimeoutSeconds`. Outside programs are stopped when the caller goes away.
+
 ## 0.1.0 (2026-12-18)
 
 The first version: a web app and HTTP API on PdfOmnibus 2.1.0, in one Docker image for amd64 and arm64 at

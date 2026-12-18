@@ -263,6 +263,17 @@ textarea {
   background: var(--paper);
 }
 
+/* A tool this server can't run: still listed, so people learn it exists, and marked. */
+.tool.unavailable strong {
+  color: var(--graphite);
+}
+
+.tool em {
+  grid-column: 2;
+  color: var(--graphite);
+  font-size: var(--step-1);
+}
+
 .tool:hover .icon,
 .tool:focus-visible .icon {
   color: var(--red);

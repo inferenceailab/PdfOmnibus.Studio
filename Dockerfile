@@ -4,6 +4,10 @@
 #   docker build -t pdfomnibus-studio .
 #   docker run --rm -p 8080:8080 pdfomnibus-studio
 #
+# The full image adds LibreOffice for Office to PDF, on Ubuntu instead of the chiseled image:
+#
+#   docker build --target full -t pdfomnibus-studio:full .
+#
 # The stages that build run on the build machine's platform: what they make is the same for amd64 and arm64. Only the
 # last stage, which copies files and runs nothing, is per platform, so either image builds without emulation:
 #
@@ -37,7 +41,27 @@ RUN apt-get update \
     && apt-get install --yes --no-install-recommends fonts-wqy-microhei \
     && rm -rf /var/lib/apt/lists/*
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled
+# The full image: LibreOffice for Office to PDF, and fonts that stand in for the ones Office files name, with the same
+# widths, so lines and pages break as they did: Carlito for Calibri, Caladea for Cambria, Liberation for Arial, Times
+# New Roman and Courier New. LibreOffice needs a whole system, so this image is Ubuntu, not chiseled; it still runs as
+# a non-root user. Its stages run per platform, so an arm64 image is built on an arm64 machine.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble AS full
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends \
+        libreoffice-writer-nogui libreoffice-calc-nogui libreoffice-impress-nogui \
+        fonts-liberation2 fonts-crosextra-carlito fonts-crosextra-caladea fonts-dejavu-core fonts-wqy-microhei \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY --from=server /app ./
+ENV ASPNETCORE_HTTP_PORTS=8080 \
+    DOTNET_CLI_TELEMETRY_OPTOUT=1 \
+    Studio__FallbackFonts__0=/usr/share/fonts/truetype/wqy/wqy-microhei.ttc
+USER $APP_UID
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "PdfOmnibus.Studio.dll"]
+
+# The image docker build makes without --target: the last stage.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled AS slim
 WORKDIR /app
 COPY --from=server /app ./
 COPY --from=fonts /usr/share/fonts/truetype/wqy/wqy-microhei.ttc /usr/share/fonts/truetype/wqy/
