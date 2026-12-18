@@ -37,6 +37,9 @@ internal sealed class StudioOptions
     /// <summary>Tesseract, for OCR.</summary>
     public string Tesseract { get; set; } = "tesseract";
 
+    /// <summary>The most pages OCR reads in one request.</summary>
+    public int MaxOcrPages { get; set; } = 200;
+
     /// <summary>How long one run of an outside program may take before it is stopped.</summary>
     public int ProgramTimeoutSeconds { get; set; } = 180;
 

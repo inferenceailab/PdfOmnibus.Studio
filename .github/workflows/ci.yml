@@ -38,8 +38,8 @@ jobs:
       - run: dotnet format --verify-no-changes --no-restore
       - run: dotnet test --no-build --configuration Release
 
-  # The tests again, with LibreOffice installed as the full image has it: the tests that need it run, and fail rather
-  # than skip if it's missing.
+  # The tests again, with LibreOffice, Tesseract and pdftoppm installed as the full image has them: the tests that
+  # need them run, and fail rather than skip if one is missing.
   server-full:
     runs-on: ubuntu-latest
     container: mcr.microsoft.com/dotnet/sdk:10.0
@@ -53,7 +53,8 @@ jobs:
       - run: |
           apt-get update
           apt-get install --yes --no-install-recommends \
-            libreoffice-writer-nogui libreoffice-calc-nogui libreoffice-impress-nogui fonts-liberation2 fonts-dejavu-core
+            libreoffice-writer-nogui libreoffice-calc-nogui libreoffice-impress-nogui fonts-liberation2 fonts-dejavu-core \
+            tesseract-ocr poppler-utils
       - run: dotnet test --configuration Release
         env:
           STUDIO_TEST_PROGRAMS: required

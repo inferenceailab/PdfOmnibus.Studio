@@ -188,7 +188,17 @@ export function optionsForm(tool: ToolInfo, skip: string[] = [], idPrefix = tool
       }
       case "choice": {
         const choices = option.choices ?? [];
-        if (choices.length <= 3) {
+        if (option.multiple) {
+          // Several may be chosen, such as the languages of a scan: sent as "eng,deu".
+          const chosen = new Set((option.default ?? "").split(",").filter(Boolean));
+          const group = h("div", { class: "checks" });
+          for (const choice of choices) {
+            group.appendChild(h("label", { class: "check" }, h("input", { type: "checkbox", value: choice.value, checked: chosen.has(choice.value) }), h("span", {}, choice.label)));
+          }
+
+          readers.set(option.name, () => [...group.querySelectorAll<HTMLInputElement>("input:checked")].map((input) => input.value).join(","));
+          field = h("fieldset", { class: "field" }, h("legend", {}, option.label), group, help);
+        } else if (choices.length <= 3) {
           const group = h("div", { class: "segments" });
           for (const choice of choices) {
             group.appendChild(h("label", {}, h("input", { type: "radio", name: id, value: choice.value, checked: choice.value === (option.default ?? choices[0]?.value), onchange: () => update() }), choice.label));

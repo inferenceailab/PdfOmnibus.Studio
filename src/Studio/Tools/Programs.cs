@@ -7,7 +7,7 @@ namespace PdfOmnibus.Studio.Tools;
 /// The outside programs some tools need: LibreOffice for Office files, pdftoppm and Tesseract for OCR. The full Docker
 /// image has them. Where one is missing, the tools that need it are listed as unavailable and say where to get it.
 /// </summary>
-internal sealed class Programs(string? soffice, string? pdftoppm, string? tesseract, IProgramRunner runner, TimeSpan timeout)
+internal sealed class Programs(string? soffice, string? pdftoppm, string? tesseract, IProgramRunner runner, TimeSpan timeout, IReadOnlyList<string>? ocrLanguages = null)
 {
     /// <summary>The image that has every program.</summary>
     public const string FullImage = "ghcr.io/inferenceailab/pdfomnibus-studio:full";
@@ -26,9 +26,41 @@ internal sealed class Programs(string? soffice, string? pdftoppm, string? tesser
     /// <summary>How long one run of a program may take.</summary>
     public TimeSpan Timeout { get; } = timeout;
 
-    /// <summary>Finds the programs the settings name, on the PATH or by full path.</summary>
-    public static Programs Find(StudioOptions options) =>
-        new(Locate(options.Soffice), Locate(options.Pdftoppm), Locate(options.Tesseract), new ProgramRunner(), TimeSpan.FromSeconds(options.ProgramTimeoutSeconds));
+    /// <summary>The languages Tesseract has, as its codes such as eng and deu, in its order; empty without Tesseract.</summary>
+    public IReadOnlyList<string> OcrLanguages { get; } = ocrLanguages ?? [];
+
+    /// <summary>Finds the programs the settings name, on the PATH or by full path, and the languages Tesseract has.</summary>
+    public static Programs Find(StudioOptions options)
+    {
+        var runner = new ProgramRunner();
+        var timeout = TimeSpan.FromSeconds(options.ProgramTimeoutSeconds);
+        string? tesseract = Locate(options.Tesseract);
+        IReadOnlyList<string> languages = [];
+        if (tesseract is not null)
+        {
+            var probe = new Programs(null, null, tesseract, runner, TimeSpan.FromSeconds(30));
+            using var folder = new Scratch();
+            try
+            {
+                languages = ParseLanguages(probe.Run(tesseract, ["--list-langs"], folder, CancellationToken.None).Output);
+            }
+            catch (Exception error) when (error is ToolException or System.ComponentModel.Win32Exception or IOException)
+            {
+                // A Tesseract that doesn't answer has no languages, and OCR says so.
+            }
+        }
+
+        return new(Locate(options.Soffice), Locate(options.Pdftoppm), tesseract, runner, timeout, languages);
+    }
+
+    /// <summary>
+    /// The languages in what tesseract --list-langs prints: a heading line, then one code a line. "osd" (orientation
+    /// and script detection) isn't a language one reads in.
+    /// </summary>
+    public static IReadOnlyList<string> ParseLanguages(string output) => output
+        .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Where(line => !line.Contains(' ', StringComparison.Ordinal) && !line.EndsWith(':') && line != "osd" && line.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-'))
+        .ToList();
 
     /// <summary>Why a tool can't run here: the program it needs, and where to get it.</summary>
     public static string Missing(string program) =>

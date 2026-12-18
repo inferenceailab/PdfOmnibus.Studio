@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Starts a Studio image and checks it: the health endpoint, the web app, HTML to PDF and that PDF back to text, and a
-# non-root user. The full image must also turn a CSV file into a PDF with LibreOffice; the small one must say it
-# can't (501). CI runs it on the images it builds; a release runs it on the published images, on amd64 and arm64.
+# non-root user. The full image must also turn a CSV file into a PDF with LibreOffice and read a page with Tesseract;
+# the small one must say it can't (501). CI runs it on the images it builds; a release runs it on the published images, on amd64 and arm64.
 #
 #   bash .github/scripts/smoke-test.sh pdfomnibus-studio:ci slim
 #   bash .github/scripts/smoke-test.sh pdfomnibus-studio:full full
@@ -25,7 +25,14 @@ if [ "$target" = full ]; then
   curl --silent --fail --output office.pdf --form "files=@smoke.csv" http://localhost:8080/api/tools/office-to-pdf
   curl --silent --fail --form "files=@office.pdf;type=application/pdf" http://localhost:8080/api/tools/pdf-to-text | grep --quiet "Apples"
   echo "LibreOffice converted a CSV file"
+  curl --silent --fail --dump-header ocr.headers --output ocr.pdf --form "files=@smoke.pdf;type=application/pdf" --form redo=all http://localhost:8080/api/tools/ocr
+  tr -d '\r' < ocr.headers | sed -n 's/^x-tool-report: //Ip' | base64 --decode | tee ocr.json
+  echo
+  grep --quiet '"pages":1,' ocr.json
+  grep --quiet -v '"words":0,' ocr.json
+  echo "Tesseract read a page"
 else
   test "$(curl --silent --output /dev/null --write-out '%{http_code}' --form "files=@smoke.csv" http://localhost:8080/api/tools/office-to-pdf)" = 501
+  test "$(curl --silent --output /dev/null --write-out '%{http_code}' --form "files=@smoke.pdf" http://localhost:8080/api/tools/ocr)" = 501
 fi
 echo "Studio started and converted files"

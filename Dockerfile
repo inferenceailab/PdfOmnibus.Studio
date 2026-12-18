@@ -4,7 +4,8 @@
 #   docker build -t pdfomnibus-studio .
 #   docker run --rm -p 8080:8080 pdfomnibus-studio
 #
-# The full image adds LibreOffice for Office to PDF, on Ubuntu instead of the chiseled image:
+# The full image adds LibreOffice for Office to PDF, and Tesseract with Poppler's pdftoppm for OCR, on Ubuntu instead
+# of the chiseled image:
 #
 #   docker build --target full -t pdfomnibus-studio:full .
 #
@@ -43,13 +44,16 @@ RUN apt-get update \
 
 # The full image: LibreOffice for Office to PDF, and fonts that stand in for the ones Office files name, with the same
 # widths, so lines and pages break as they did: Carlito for Calibri, Caladea for Cambria, Liberation for Arial, Times
-# New Roman and Courier New. LibreOffice needs a whole system, so this image is Ubuntu, not chiseled; it still runs as
-# a non-root user. Its stages run per platform, so an arm64 image is built on an arm64 machine.
+# New Roman and Courier New. Tesseract reads English, German, French, Spanish, Italian, Portuguese and Dutch for OCR,
+# and pdftoppm draws the pages it reads. LibreOffice needs a whole system, so this image is Ubuntu, not chiseled; it
+# still runs as a non-root user. Its stages run per platform, so an arm64 image is built on an arm64 machine.
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble AS full
 RUN apt-get update \
     && apt-get install --yes --no-install-recommends \
         libreoffice-writer-nogui libreoffice-calc-nogui libreoffice-impress-nogui \
         fonts-liberation2 fonts-crosextra-carlito fonts-crosextra-caladea fonts-dejavu-core fonts-wqy-microhei \
+        tesseract-ocr tesseract-ocr-deu tesseract-ocr-fra tesseract-ocr-spa tesseract-ocr-ita tesseract-ocr-por \
+        tesseract-ocr-nld poppler-utils \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=server /app ./
