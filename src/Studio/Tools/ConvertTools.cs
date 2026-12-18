@@ -1,9 +1,13 @@
 using System.Text;
+using PdfOmnibus.Fo;
 using PdfOmnibus.Html;
 
 namespace PdfOmnibus.Studio.Tools;
 
-/// <summary>HTML and CSS written for paper to PDF. The HTML may only use what it carries itself: see <see cref="HtmlGuard"/>.</summary>
+/// <summary>
+/// HTML and CSS written for paper to PDF. The renderer reads no file and no URL: images and fonts come only as data:
+/// URLs in the HTML itself, so an uploaded page can't put one of the server's files into its PDF.
+/// </summary>
 internal sealed class HtmlToPdfTool : IPdfTool
 {
     private static readonly Dictionary<string, (double Width, double Height)> PageSizes = new(StringComparer.Ordinal)
@@ -32,7 +36,6 @@ internal sealed class HtmlToPdfTool : IPdfTool
     public ToolResult Run(ToolRequest request)
     {
         HtmlDocument document = HtmlDocument.Parse(Texts.Utf8(request.File.Data));
-        HtmlGuard.Check(document);
 
         (double Width, double Height)? size = request.Text("pageSize") switch
         {
@@ -46,11 +49,17 @@ internal sealed class HtmlToPdfTool : IPdfTool
         }
 
         var warnings = new List<string>();
+        var asked = new List<Uri>();
         var options = new HtmlRenderOptions
         {
-            // Relative URLs resolve to a web address the renderer won't load, never to a file on the server.
+            // Every image, font and stylesheet the page names by URL comes through this loader, which gives none.
+            // Relative URLs resolve to a web address, never to a path on the server.
+            LoadResource = uri =>
+            {
+                asked.Add(uri);
+                return null;
+            },
             BaseUri = new Uri("https://localhost/"),
-            LoadStyleSheet = _ => null,
             PageSize = size,
             Warning = warning =>
             {
@@ -67,6 +76,16 @@ internal sealed class HtmlToPdfTool : IPdfTool
             HtmlRenderer.Render(document, output, options);
         }
         catch (HtmlException error)
+        {
+            throw new ToolException(error.Message);
+        }
+        catch (FoException error) when (asked.Count > 0 && error.Message.Contains(asked[^1].ToString(), StringComparison.Ordinal))
+        {
+            // An image named by URL: the renderer stops at the first one it can't load. Its message gives the place in
+            // the XSL-FO the HTML became, which means nothing to whoever wrote the HTML.
+            throw new ToolException($"The image \"{asked[^1]}\" wasn't loaded: Studio reads no files or URLs. Put images in the HTML itself, as data: URLs.");
+        }
+        catch (FoException error)
         {
             throw new ToolException(error.Message);
         }

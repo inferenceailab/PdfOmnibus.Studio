@@ -40,7 +40,7 @@ export function fillFormScreen(root: HTMLElement, tool: ToolInfo): void {
         output,
         doneLabel(tool.id),
         viewerDraws.length > 0 &&
-          notice("plain", `The form's font can't show some of the text in ${viewerDraws.map((n) => `"${n}"`).join(", ")}. PDF viewers show it in a font of their own, so it may look different from the rest of the form.`),
+          notice("plain", `Some of the text in ${viewerDraws.map((n) => `"${n}"`).join(", ")} is left to PDF viewers to draw, in a font of their own, so it may look different from the rest of the form.`),
       );
     },
     results,

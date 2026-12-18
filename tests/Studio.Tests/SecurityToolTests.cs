@@ -33,6 +33,15 @@ public sealed class SecurityToolTests(StudioFactory factory) : IClassFixture<Stu
     }
 
     [Fact]
+    public async Task Redact_cleans_up_even_when_no_term_is_found()
+    {
+        Answer answer = await Run(_client, "redact", [File("letter.pdf", Pages(1, "Ada Lovelace"))], ("terms", "Babbage"));
+
+        Assert.Equal(0, answer.Report!.Value.GetProperty("marked").GetInt32());
+        Assert.Null(answer.Pdf().Info.Title);
+    }
+
+    [Fact]
     public async Task A_drawn_area_removes_what_is_under_it()
     {
         // "Page 1" sits at x 72, y 760 in 14 pt Helvetica.
