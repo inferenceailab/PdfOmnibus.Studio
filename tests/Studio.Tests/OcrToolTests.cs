@@ -107,17 +107,29 @@ public sealed class OcrToolTests
         Assert.Contains("Invoice", Texts(all.Pdf())[0], StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task When_every_page_has_text_the_file_comes_back_as_it_was()
+    [Theory]
+    [InlineData(1, "The page already has text")]
+    [InlineData(2, "Both pages already have text")]
+    [InlineData(3, "All 3 pages already have text")]
+    public async Task When_every_page_has_text_the_file_comes_back_as_it_was(int count, string which)
     {
         (HttpClient client, FakeRunner runner) = Reading();
-        byte[] input = Pages(1, firstPageText: "This page was typed, not scanned.");
+        var typed = new PdfDocument();
+        for (int i = 0; i < count; i++)
+        {
+            typed.AddPage(PageSize.A4).Content.BeginText().SetFont(StandardFont.Helvetica, 12).MoveTextPosition(72, 700).ShowText("This page was typed, not scanned.").EndText();
+        }
+
+        byte[] input = Save(typed);
 
         Answer answer = await Run(client, "ocr", [File("typed.pdf", input)]);
 
         Assert.Equal(input, answer.Data);
         Assert.Empty(runner.Calls);
-        Assert.Contains("Every chosen page has text already", answer.Report!.Value.GetProperty("warnings")[0].GetString(), StringComparison.Ordinal);
+        JsonElement report = answer.Report!.Value;
+        Assert.Equal(0, report.GetProperty("pages").GetInt32());
+        Assert.Equal(0, report.GetProperty("words").GetInt32());
+        Assert.Equal($"{which}, so the file is unchanged. If searching it finds only a stamp or a header, choose \"Read them too\".", report.GetProperty("warnings")[0].GetString());
     }
 
     [Fact]

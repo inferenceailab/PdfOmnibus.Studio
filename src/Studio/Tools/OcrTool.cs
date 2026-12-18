@@ -114,7 +114,9 @@ internal sealed class OcrTool(Programs programs) : IPdfTool
         var warnings = new List<string>();
         if (read.Count == 0)
         {
-            warnings.Add("Every chosen page has text already, so none was read. To read them anyway, choose \"Read them too\".");
+            // A stamp or a header is enough to count as text, so this says how to tell, and what to do then.
+            string which = skipped.Count switch { 1 => "The page already has text", 2 => "Both pages already have text", int count => $"All {count} pages already have text" };
+            warnings.Add($"{which}, so the file is unchanged. If searching it finds only a stamp or a header, choose \"Read them too\".");
             return new ToolResult(Pdf.Named(request.File, "ocr"), Pdf.ContentType, request.File.Data) { Report = Report(0, 0, languages, skipped, warnings) };
         }
 

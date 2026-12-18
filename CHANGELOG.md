@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 (unreleased)
+
+- Make searchable (OCR): when every page already has text, the result says "Nothing to read" and why, instead of
+  "Text added" with "0 words found on 0 pages". When pages were read and held no words, it says "No text found".
+
 ## 0.2.0 (2026-12-18)
 
 - Office to PDF: Word (.docx, .doc), Excel (.xlsx, .xls), PowerPoint (.pptx, .ppt), OpenDocument (.odt, .ods, .odp),

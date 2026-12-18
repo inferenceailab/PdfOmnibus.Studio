@@ -38,7 +38,11 @@ export function buttonLabel(id: string, fallback: string): string {
   return actions[id]?.[0] ?? fallback;
 }
 
-export function doneLabel(id: string): string {
+export function doneLabel(id: string, report: Record<string, unknown> = {}): string {
+  if (id === "ocr" && report.words === 0) {
+    return report.pages === 0 ? "Nothing to read" : "No text found";
+  }
+
   return actions[id]?.[1] ?? "Done";
 }
 
