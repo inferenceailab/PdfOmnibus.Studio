@@ -32,9 +32,10 @@ Some tools do more than the same tool elsewhere:
 - **Redact** removes the text, image parts and vector shapes under each mark from the file, along with metadata,
   bookmarks and form fields that hold the text. Then it opens the result and searches it for every term you listed,
   and says whether any is still there.
-- **Fill in a form** works with any language the form's font can show. When the font lacks a character (Chinese text
-  in a form set in Helvetica, for example), Studio says which field it is. It refuses to flatten that form, because the
-  value would be lost.
+- **Fill in a form** draws Chinese, Japanese, Korean, Greek and Cyrillic values in a fallback font when the form's own
+  font lacks the characters, so they show the same in every viewer and can be flattened. Text that runs right to left
+  or needs shaping (Arabic, Hebrew, Devanagari, Thai) is left to viewers: Studio says which field it is, and refuses to
+  flatten that form, because the value would be lost.
 - **Check signatures** reports whether each signature is intact, what changed after signing, the timestamp and whether
   the certificate leads to a trusted root.
 - **Page labels** sets the numbers viewers show, such as i, ii, iii for a preface and 1, 2, 3 after it.
@@ -58,19 +59,21 @@ redaction removed, comes as base64-encoded JSON in the `X-Tool-Report` header. P
 
 Set these as environment variables, such as `-e Studio__MaxUploadMegabytes=250` for `docker run`.
 
-| Setting | Default | What it limits |
+| Setting | Default | What it sets |
 | --- | --- | --- |
 | `Studio__MaxUploadMegabytes` | 100 | The size of one request, all files together |
 | `Studio__MaxPages` | 5000 | The pages of any one file |
 | `Studio__MaxConcurrentJobs` | the number of CPUs, at least 2 | Tools running at the same time |
 | `Studio__MaxQueuedJobs` | 50 | Requests waiting for a free slot; more get status 503 |
+| `Studio__FallbackFonts__0`, `__1`, … | WenQuanYi Micro Hei in the Docker image, none otherwise | Font files (.ttf, .otf, .ttc) for form field values Helvetica can't show, such as Chinese, Japanese, Korean, Greek or Cyrillic text. Each value takes the first font with all its characters. Without one, such values are left to PDF viewers and can't be flattened. Text that runs right to left or needs shaping (Arabic, Hebrew, Devanagari, Thai) is always left to viewers. |
 
 ## Security
 
 - Uploaded files stay in memory and are gone when the response is sent. Nothing is written to disk or logged, apart
   from the type of an unexpected error.
-- HTML to PDF loads nothing from the network or the disk. HTML that refers to an outside resource (a stylesheet,
-  an image or a font by URL) is refused. Use `data:` URLs instead.
+- HTML to PDF loads nothing from the network or the disk: every image, font and stylesheet named by URL goes through
+  a loader that gives none. An image by URL stops the conversion; fonts and stylesheets by URL are left out with a
+  warning. Use `data:` URLs instead.
 - Studio has no sign-in. To expose it beyond your own network, put it behind a reverse proxy that handles
   authentication and TLS.
 - The pages send a strict Content Security Policy and load no third-party scripts, fonts or images.
@@ -92,4 +95,6 @@ dotnet test                              # the server's tests
 ## License
 
 MIT. See [LICENSE](LICENSE). The web app bundles [PDF.js](https://github.com/mozilla/pdf.js) (Apache 2.0) and the
-[Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/) fonts (SIL Open Font License 1.1).
+[Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/) fonts (SIL Open Font License 1.1). The Docker
+image adds [WenQuanYi Micro Hei](https://sourceforge.net/projects/wqy/) (Apache 2.0) from Ubuntu's
+`fonts-wqy-microhei` package, with its copyright file in `/usr/share/doc/fonts-wqy-microhei/`.

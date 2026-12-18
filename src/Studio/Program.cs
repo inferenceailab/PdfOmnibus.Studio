@@ -3,6 +3,7 @@ using PdfOmnibus.Studio.Tools;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 StudioOptions options = builder.Configuration.GetSection("Studio").Get<StudioOptions>() ?? new StudioOptions();
+options.FormFonts = FormFonts.Load(options.FallbackFonts);
 builder.Services.AddSingleton(options);
 builder.Services.AddSingleton<ToolCatalog>();
 builder.Services.AddProblemDetails();

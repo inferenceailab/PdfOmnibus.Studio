@@ -1,4 +1,5 @@
 using System.Text.Json;
+using PdfOmnibus.Fonts;
 using PdfOmnibus.Forms;
 
 namespace PdfOmnibus.Studio.Tools;
@@ -61,6 +62,7 @@ internal sealed class FillFormTool : IPdfTool
     public ToolResult Run(ToolRequest request)
     {
         PdfDocument document = request.Open(request.File);
+        FormFonts.Use(document, request.Limits);
         Dictionary<string, JsonElement> values = request.Json<Dictionary<string, JsonElement>>("values");
         List<string> unknown = values.Keys.Where(name => document.Form[name] is null).ToList();
         if (unknown.Count > 0)
@@ -68,8 +70,9 @@ internal sealed class FillFormTool : IPdfTool
             throw new ToolException($"The form has no field {string.Join(", ", unknown.Take(5).Select(n => $"\"{n}\""))}.");
         }
 
-        // A value the form's font can't show gets no appearance of its own: the library then asks viewers to draw it
-        // (NeedAppearances). Fill one field at a time to learn which ones those are.
+        // A value that neither the form's font, Helvetica nor a fallback font can draw, or that runs right to left or
+        // needs shaping, gets no appearance of its own: the library then asks viewers to draw it (NeedAppearances).
+        // Fill one field at a time to learn which ones those are.
         bool viewerDrewBefore = document.Form.NeedAppearances;
         List<string> viewerDraws = [];
         foreach ((string name, JsonElement value) in values)
@@ -88,8 +91,8 @@ internal sealed class FillFormTool : IPdfTool
         {
             // Flattening keeps only what is drawn, so these values would be lost without a word.
             throw new ToolException(
-                $"The form's font can't show some of the text in {string.Join(", ", viewerDraws.Take(5).Select(n => $"\"{n}\""))}, so flattening would lose it. " +
-                "Fill in the form without flattening: PDF viewers then show that text in a font of their own.");
+                $"Some of the text in {string.Join(", ", viewerDraws.Take(5).Select(n => $"\"{n}\""))} can't be drawn here: it runs right to left, needs shaping, " +
+                "or no font has all its characters. Flattening would lose it, so fill in the form without flattening: PDF viewers then show that text in a font of their own.");
         }
 
         int flattened = flatten ? document.Form.Flatten() : 0;
@@ -143,10 +146,49 @@ internal sealed class FlattenTool : IPdfTool
     public ToolResult Run(ToolRequest request)
     {
         PdfDocument document = request.Open(request.File);
+        if (document.Form.NeedAppearances)
+        {
+            // Flattening draws text fields again, which then can use these fonts too.
+            FormFonts.Use(document, request.Limits);
+        }
+
         string[] warnings = document.Form.NeedAppearances
             ? ["This form leaves drawing some field values to the viewer. Values it never drew are missing from the flattened pages: check the result."]
             : [];
         int flattened = document.Flatten();
         return Pdf.Result(Pdf.Named(request.File, "flat"), document, new { flattened, warnings });
+    }
+}
+
+/// <summary>The fonts of <see cref="StudioOptions.FallbackFonts"/>.</summary>
+internal static class FormFonts
+{
+    /// <summary>Reads the font files, refusing at startup any that is missing, isn't a font, or may not be embedded.</summary>
+    public static IReadOnlyList<FontSource> Load(IEnumerable<string> paths)
+    {
+        var fonts = new List<FontSource>();
+        foreach (string path in paths.Where(p => !string.IsNullOrWhiteSpace(p)))
+        {
+            try
+            {
+                var font = new FontSource(File.ReadAllBytes(path), Description: Path.GetFileName(path));
+                new PdfDocument().Form.FallbackFonts.Add(font);
+                fonts.Add(font);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or FormatException or NotSupportedException or InvalidOperationException)
+            {
+                throw new InvalidOperationException($"Studio:FallbackFonts: \"{path}\" can't be used. {error.Message}", error);
+            }
+        }
+
+        return fonts;
+    }
+
+    public static void Use(PdfDocument document, StudioOptions options)
+    {
+        foreach (FontSource font in options.FormFonts)
+        {
+            document.Form.FallbackFonts.Add(font);
+        }
     }
 }

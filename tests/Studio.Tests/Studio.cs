@@ -79,6 +79,12 @@ internal static class Studio
 
     public static (string, byte[]) File(string name, byte[] data) => (name, data);
 
+    /// <summary>A test font with a few characters of several scripts: A, 李, 雷, Ж, א, ب, क and ก.</summary>
+    public static string ScriptFont => Path.Combine(AppContext.BaseDirectory, "Fixtures", "PdfOmnibusTestScripts-Regular.ttf");
+
+    /// <summary>A 1x1 PNG, in base64.</summary>
+    public const string OnePixelPng = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+
     /// <summary>A PDF whose pages say "Page 1", "Page 2" and so on, perhaps with more text on the first page.</summary>
     public static byte[] Pages(int count, string? firstPageText = null, Action<PdfDocument>? change = null)
     {
@@ -110,4 +116,21 @@ internal static class Studio
         using X509Certificate2 certificate = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddYears(1));
         return certificate.Export(X509ContentType.Pfx, password);
     }
+}
+
+/// <summary>Files on the server an uploaded page might point at: an image and a stylesheet that makes pages A5.</summary>
+public sealed class ServerFiles : IDisposable
+{
+    private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory("studio-files-");
+
+    public ServerFiles()
+    {
+        System.IO.File.WriteAllBytes(Path.Combine(_directory.FullName, "logo.png"), Convert.FromBase64String(Studio.OnePixelPng));
+        System.IO.File.WriteAllText(Path.Combine(_directory.FullName, "page.css"), "@page { size: A5 }");
+    }
+
+    /// <summary>The folder as a file: URL, ending in a slash.</summary>
+    public string Url => new Uri(_directory.FullName + Path.DirectorySeparatorChar).AbsoluteUri;
+
+    public void Dispose() => _directory.Delete(recursive: true);
 }

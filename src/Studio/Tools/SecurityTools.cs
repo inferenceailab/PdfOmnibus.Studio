@@ -81,11 +81,6 @@ internal sealed partial class RedactTool : IPdfTool
             marked++;
         }
 
-        if (marked == 0)
-        {
-            Cleanup.MarkNothing(document);
-        }
-
         RedactionReport report = document.ApplyRedactions(new RedactionCleanup
         {
             RemoveMetadata = request.Flag("removeMetadata", true),
@@ -302,27 +297,13 @@ internal sealed class SanitizeTool : IPdfTool
     {
         PdfDocument document = request.Open(request.File);
         int attachments = document.Attachments.Count;
-        Cleanup.MarkNothing(document);
-        document.ApplyRedactions(new RedactionCleanup
+        document.Sanitize(new RedactionCleanup
         {
             RemoveJavaScript = request.Flag("removeJavaScript", true),
             RemoveAttachments = request.Flag("removeAttachments", true),
             RemoveMetadata = request.Flag("removeMetadata", true),
         });
         return Pdf.Result(Pdf.Named(request.File, "clean"), document, new { attachmentsBefore = attachments, attachmentsAfter = document.Attachments.Count });
-    }
-}
-
-/// <summary>
-/// PdfOmnibus 2.0 cleans a document (<see cref="RedactionCleanup"/>) only when a redaction was applied. A mark that
-/// covers nothing, one point square outside the first page and without a fill, lets the cleanup run on its own.
-/// </summary>
-internal static class Cleanup
-{
-    public static void MarkNothing(PdfDocument document)
-    {
-        PdfPage page = document.Pages[0];
-        page.AddRedaction(page.Left - 2, page.Bottom - 2, 1, 1, new RedactionOptions { Fill = null });
     }
 }
 

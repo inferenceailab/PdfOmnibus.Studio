@@ -8,8 +8,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="PdfOmnibus" Version="2.0.0" />
-    <PackageReference Include="PdfOmnibus.Html" Version="2.0.0" />
+    <PackageReference Include="PdfOmnibus" Version="2.1.0" />
+    <PackageReference Include="PdfOmnibus.Html" Version="2.1.0" />
   </ItemGroup>
 
   <ItemGroup>
