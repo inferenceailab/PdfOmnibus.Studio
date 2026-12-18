@@ -9,11 +9,10 @@
 #
 #   docker buildx build --platform linux/amd64,linux/arm64 -t pdfomnibus-studio .
 #
-# BuildKit sets BUILDPLATFORM to the build machine's platform. The default is for Docker's legacy builder, which
-# doesn't set it.
-ARG BUILDPLATFORM=linux/amd64
+# BuildKit sets BUILDPLATFORM to the build machine's platform. Docker's legacy builder doesn't, so it gets linux/amd64.
+# (A default given with ARG would win over BuildKit's value.)
 
-FROM --platform=$BUILDPLATFORM node:26-alpine AS web
+FROM --platform=${BUILDPLATFORM:-linux/amd64} node:26-alpine AS web
 WORKDIR /src/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
@@ -21,7 +20,7 @@ COPY web/ ./
 # Builds into ../src/Studio/wwwroot.
 RUN npm run build
 
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS server
+FROM --platform=${BUILDPLATFORM:-linux/amd64} mcr.microsoft.com/dotnet/sdk:10.0 AS server
 WORKDIR /src
 COPY Directory.Build.props ./
 COPY src/Studio/Studio.csproj src/Studio/
@@ -33,7 +32,7 @@ RUN dotnet publish src/Studio/Studio.csproj --configuration Release --no-restore
 
 # The fallback font for form field values Helvetica can't show: WenQuanYi Micro Hei has Chinese, Japanese and Korean
 # with Latin, Greek and Cyrillic, in one 5 MB file (Apache-2.0), from Ubuntu's fonts-wqy-microhei.
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS fonts
+FROM --platform=${BUILDPLATFORM:-linux/amd64} mcr.microsoft.com/dotnet/sdk:10.0 AS fonts
 RUN apt-get update \
     && apt-get install --yes --no-install-recommends fonts-wqy-microhei \
     && rm -rf /var/lib/apt/lists/*
