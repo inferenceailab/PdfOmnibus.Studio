@@ -1,8 +1,9 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-18)
 
-The first version: a web app and HTTP API on PdfOmnibus 2.1.0, in one Docker image.
+The first version: a web app and HTTP API on PdfOmnibus 2.1.0, in one Docker image for amd64 and arm64 at
+`ghcr.io/inferenceailab/pdfomnibus-studio`, with a build provenance attestation.
 
 - Pages: merge, split, organize pages, rotate, remove pages, extract pages, page labels.
 - Security: redact, add a password, remove a password, sign with a certificate, check signatures, clean up.
