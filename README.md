@@ -9,12 +9,20 @@ It has no accounts, no usage limits and no telemetry, and it keeps files in memo
 ## Run it
 
 ```sh
-docker build -t pdfomnibus-studio .
-docker run --rm -p 8080:8080 pdfomnibus-studio
+docker run --rm -p 8080:8080 ghcr.io/inferenceailab/pdfomnibus-studio
 ```
 
-Then open http://localhost:8080. The image is about 200 MB and uses about 50 MB of memory when idle. It runs as a
-non-root user on the chiseled .NET runtime image, which has no shell.
+Then open http://localhost:8080. The image is for amd64 and arm64, is about 200 MB and uses about 50 MB of memory when
+idle. It runs as a non-root user on the chiseled .NET runtime image, which has no shell.
+
+The tags are `latest`, each version (`0.1.0`), and each minor version (`0.1`), which moves to its newest fix. Every
+image comes with a build provenance attestation, which shows it was built from this repository by its CI:
+
+```sh
+gh attestation verify oci://ghcr.io/inferenceailab/pdfomnibus-studio:0.1.0 --repo inferenceailab/PdfOmnibus.Studio
+```
+
+To build the image yourself: `docker build -t pdfomnibus-studio .`
 
 ## Tools
 
@@ -106,6 +114,9 @@ dotnet test                              # the server's tests
 ```
 
 `npm run build` type-checks the web app and builds it into `src/Studio/wwwroot`, where the server serves it from.
+
+To release a version: set `Version` in `Directory.Build.props`, give it a dated section in `CHANGELOG.md`, merge, then
+push the tag (`git tag v0.1.0 && git push origin v0.1.0`). CI then publishes the image and creates the GitHub release.
 
 ## License
 
