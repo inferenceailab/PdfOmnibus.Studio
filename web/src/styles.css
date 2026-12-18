@@ -1,0 +1,922 @@
+/* PdfOmnibus Studio: a printer's light table. Documents are white sheets on a cool surface; red crop marks show where
+   attention is: focus, the drop target, the selection, and what will be redacted. */
+
+:root {
+  --table: #e9eef2;
+  --table-lit: #f4f7f9;
+  --paper: #ffffff;
+  --ink: #18202b;
+  --graphite: #5b6673;
+  --rule: #c9d2da;
+  --red: #c4122f;
+  --red-dark: #9f0e26;
+  --red-wash: #fbe9ec;
+  --green: #1d6a44;
+  --green-wash: #e5f2ea;
+  --mark: transparent;
+
+  --font: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+
+  --step-1: 0.875rem;
+  --step0: 1rem;
+  --step1: 1.25rem;
+  --step2: 1.75rem;
+  --step3: clamp(2rem, 1.2rem + 3.2vw, 3.25rem);
+
+  --sheet-shadow: 0 1px 1px rgb(24 32 43 / 0.12), 0 8px 18px -10px rgb(24 32 43 / 0.35);
+  --radius: 4px;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--table);
+  color: var(--ink);
+  font: 400 var(--step0) / 1.55 var(--font);
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.15;
+}
+
+p {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Headings take focus when a screen opens, so screen readers start there; they aren't controls. */
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Crop marks: short lines just outside an element's corners, as a printer marks where to cut. */
+.marks {
+  position: relative;
+}
+
+.marks::before {
+  content: "";
+  position: absolute;
+  inset: -11px;
+  pointer-events: none;
+  --l: 7px;
+  --w: 1.5px;
+  background:
+    linear-gradient(var(--mark), var(--mark)) left 0 top 11px / var(--l) var(--w) no-repeat,
+    linear-gradient(var(--mark), var(--mark)) left 11px top 0 / var(--w) var(--l) no-repeat,
+    linear-gradient(var(--mark), var(--mark)) right 0 top 11px / var(--l) var(--w) no-repeat,
+    linear-gradient(var(--mark), var(--mark)) right 11px top 0 / var(--w) var(--l) no-repeat,
+    linear-gradient(var(--mark), var(--mark)) left 0 bottom 11px / var(--l) var(--w) no-repeat,
+    linear-gradient(var(--mark), var(--mark)) left 11px bottom 0 / var(--w) var(--l) no-repeat,
+    linear-gradient(var(--mark), var(--mark)) right 0 bottom 11px / var(--l) var(--w) no-repeat,
+    linear-gradient(var(--mark), var(--mark)) right 11px bottom 0 / var(--w) var(--l) no-repeat;
+}
+
+/* Layout */
+
+.shell {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 24px 72px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0 8px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: var(--step1);
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+
+.brand svg {
+  width: 30px;
+  height: 30px;
+}
+
+.top nav {
+  display: flex;
+  gap: 20px;
+  font-size: var(--step-1);
+  color: var(--graphite);
+}
+
+.top nav a {
+  text-underline-offset: 3px;
+}
+
+.icon {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+/* Home */
+
+.ask {
+  padding: 56px 0 40px;
+  max-width: 46rem;
+}
+
+.ask h1 {
+  font-size: var(--step3);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+
+.ask p {
+  margin-top: 14px;
+  color: var(--graphite);
+  max-width: 38rem;
+}
+
+.search {
+  margin-top: 28px;
+  max-width: 34rem;
+  --mark: var(--graphite);
+}
+
+.search:focus-within {
+  --mark: var(--red);
+}
+
+.search input {
+  width: 100%;
+  padding: 14px 16px;
+  font-size: var(--step1);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.search input:focus-visible {
+  outline: none;
+}
+
+.catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 40px 32px;
+}
+
+.catalog h2 {
+  font-size: var(--step0);
+  font-weight: 700;
+  color: var(--graphite);
+  padding-bottom: 8px;
+  margin-bottom: 6px;
+  border-bottom: 1.5px solid var(--rule);
+}
+
+.tools {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tool {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 2px 12px;
+  padding: 10px 10px;
+  margin: 2px -10px;
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+
+.tool .icon {
+  grid-row: span 2;
+  margin-top: 2px;
+  color: var(--graphite);
+}
+
+.tool strong {
+  font-weight: 700;
+}
+
+.tool span {
+  color: var(--graphite);
+  font-size: var(--step-1);
+  line-height: 1.45;
+}
+
+.tool:hover {
+  background: var(--paper);
+}
+
+.tool:hover .icon,
+.tool:focus-visible .icon {
+  color: var(--red);
+}
+
+.tool:focus-visible {
+  outline: none;
+  background: var(--paper);
+  --mark: var(--red);
+}
+
+.empty {
+  color: var(--graphite);
+}
+
+.footer {
+  margin-top: 72px;
+  padding-top: 20px;
+  border-top: 1.5px solid var(--rule);
+  font-size: var(--step-1);
+  color: var(--graphite);
+  max-width: 46rem;
+}
+
+/* Tool page */
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 16px;
+  font-size: var(--step-1);
+  color: var(--graphite);
+  text-decoration: none;
+}
+
+.back .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.back:hover {
+  color: var(--ink);
+}
+
+.heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px 0 28px;
+}
+
+.heading > .icon {
+  width: 44px;
+  height: 44px;
+  stroke-width: 1.3;
+  color: var(--red);
+}
+
+.heading h1 {
+  font-size: var(--step2);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.heading p {
+  margin-top: 6px;
+  color: var(--graphite);
+  max-width: 40rem;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 28px;
+  align-items: start;
+}
+
+.workspace.wide {
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+
+@media (max-width: 860px) {
+  .workspace,
+  .workspace.wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The light table: where files are dropped and pages are laid out. */
+.light-table {
+  background: var(--table-lit);
+  border: 1.5px dashed var(--rule);
+  border-radius: var(--radius);
+  padding: 28px;
+  min-height: 260px;
+  --mark: var(--graphite);
+  margin: 11px;
+}
+
+.light-table.dragging {
+  border-color: var(--red);
+  --mark: var(--red);
+  background: var(--paper);
+}
+
+.drop {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  min-height: 200px;
+  text-align: center;
+  color: var(--graphite);
+}
+
+/* The file input itself is hidden but keeps focus; its label shows it. */
+.visually-hidden:focus-visible ~ * .button {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.drop .icon {
+  width: 34px;
+  height: 34px;
+}
+
+.drop strong {
+  color: var(--ink);
+  font-size: var(--step1);
+}
+
+.files {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.file {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+}
+
+.file .name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.file .meta {
+  color: var(--graphite);
+  font-size: var(--step-1);
+}
+
+.file-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.sheet {
+  background: var(--paper);
+  box-shadow: var(--sheet-shadow);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.thumb {
+  width: 64px;
+  min-height: 80px;
+}
+
+.thumb canvas {
+  display: block;
+  max-width: 100%;
+  height: auto !important;
+}
+
+.add-more {
+  margin-top: 20px;
+}
+
+/* The options panel */
+
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 22px;
+  display: grid;
+  gap: 18px;
+  position: sticky;
+  top: 16px;
+}
+
+/* An empty status line or hint takes no room in the panel's gap. */
+.panel > [aria-live]:empty,
+.panel > p:empty {
+  margin-top: -18px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field label,
+.field legend {
+  font-weight: 700;
+  font-size: var(--step-1);
+}
+
+.field .help {
+  color: var(--graphite);
+  font-size: var(--step-1);
+  line-height: 1.45;
+}
+
+.field input[type="text"],
+.field input[type="password"],
+.field input[type="number"],
+.field input[type="file"],
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1.5px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.field textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.field .mono,
+.field textarea.mono {
+  font-family: var(--mono);
+  font-size: var(--step-1);
+}
+
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px rgb(196 18 47 / 0.2);
+}
+
+.check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-weight: 400;
+}
+
+.check input {
+  width: 18px;
+  height: 18px;
+  margin: 3px 0 0;
+  accent-color: var(--red);
+  flex: none;
+}
+
+.check span {
+  font-size: var(--step0);
+}
+
+fieldset.field {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.segments label {
+  font-weight: 400;
+  font-size: var(--step-1);
+  padding: 7px 12px;
+  border: 1.5px solid var(--rule);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.segments input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segments label:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.segments label:has(input:focus-visible) {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+.rows {
+  display: grid;
+  gap: 10px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.row .wide {
+  grid-column: 1 / -1;
+}
+
+/* Buttons */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--red);
+  color: var(--paper);
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--red-dark);
+}
+
+.button:disabled {
+  background: var(--rule);
+  color: var(--graphite);
+  cursor: not-allowed;
+}
+
+.button.quiet {
+  background: transparent;
+  color: var(--ink);
+  border: 1.5px solid var(--rule);
+  padding: 9px 14px;
+  font-weight: 600;
+}
+
+.button.quiet:hover {
+  border-color: var(--ink);
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--graphite);
+  cursor: pointer;
+}
+
+.icon-button .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.icon-button:hover {
+  color: var(--ink);
+  border-color: var(--rule);
+  background: var(--paper);
+}
+
+.icon-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.run {
+  width: 100%;
+}
+
+.working {
+  height: 3px;
+  background: repeating-linear-gradient(90deg, var(--red) 0 12px, transparent 12px 20px);
+  background-size: 40px 3px;
+  animation: feed 0.8s linear infinite;
+}
+
+@keyframes feed {
+  to {
+    background-position: 40px 0;
+  }
+}
+
+/* Messages and results */
+
+.problem {
+  border-left: 4px solid var(--red);
+  background: var(--red-wash);
+  padding: 12px 14px;
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.notice {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--table-lit);
+}
+
+.notice.good {
+  background: var(--green-wash);
+  color: var(--green);
+}
+
+.notice.bad {
+  background: var(--red-wash);
+  color: var(--red-dark);
+}
+
+.notice .icon {
+  margin-top: 1px;
+}
+
+.result {
+  margin-top: 36px;
+  background: var(--paper);
+  border-radius: var(--radius);
+  box-shadow: var(--sheet-shadow);
+  padding: 26px;
+  display: grid;
+  gap: 18px;
+  animation: land 0.28s ease-out;
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.result h2 {
+  font-size: var(--step1);
+  font-weight: 800;
+}
+
+.result-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.result ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 20px;
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--graphite);
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.output-text {
+  max-height: 420px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-family: var(--mono);
+  font-size: var(--step-1);
+  background: var(--table-lit);
+  padding: 16px;
+  border-radius: var(--radius);
+  margin: 0;
+}
+
+.strip {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding: 4px 4px 10px;
+}
+
+.strip .sheet {
+  flex: none;
+  width: 140px;
+}
+
+.signature {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+}
+
+/* Page editor */
+
+.pages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 26px 20px;
+}
+
+.page-card {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  --mark: transparent;
+}
+
+.page-card .sheet {
+  width: 100%;
+  aspect-ratio: 1 / 1.3;
+  cursor: grab;
+  transition: transform 0.2s ease;
+}
+
+.page-card .sheet canvas {
+  max-width: 88%;
+  max-height: 88%;
+  width: auto !important;
+  height: auto !important;
+  box-shadow: 0 0 0 1px var(--rule);
+}
+
+.page-card.removed .sheet {
+  opacity: 0.35;
+}
+
+.page-card.removed .caption {
+  text-decoration: line-through;
+}
+
+.page-card.drop-before .sheet {
+  box-shadow: -6px 0 0 -3px var(--red), var(--sheet-shadow);
+}
+
+.page-card:focus-within,
+.page-card.dragged {
+  --mark: var(--red);
+}
+
+.caption {
+  font-size: var(--step-1);
+  color: var(--graphite);
+}
+
+.page-tools {
+  display: flex;
+  gap: 2px;
+}
+
+/* Redaction view */
+
+.page-stack {
+  display: grid;
+  gap: 28px;
+  justify-items: center;
+}
+
+.page-frame {
+  position: relative;
+  background: var(--paper);
+  box-shadow: var(--sheet-shadow);
+  min-height: 200px;
+  min-width: 200px;
+}
+
+.page-frame canvas {
+  display: block;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.box {
+  position: absolute;
+  border: 2px solid var(--red);
+  background: rgb(196 18 47 / 0.16);
+}
+
+.box button {
+  position: absolute;
+  top: -13px;
+  right: -13px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--red);
+  color: var(--paper);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.box button .icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.2;
+}
+
+.page-number {
+  position: absolute;
+  top: -24px;
+  left: 0;
+  font-size: var(--step-1);
+  color: var(--graphite);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

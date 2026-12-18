@@ -1,0 +1,66 @@
+# Build and test PdfOmnibus Studio on every push to main and every pull request: the server and its tests, the web
+# app, and the Docker image, which must start and convert a file.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/dotnet/sdk:10.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ hashFiles('**/*.csproj', '**/Directory.Build.*') }}
+          restore-keys: nuget-
+      - run: dotnet restore
+      - run: dotnet build --no-restore --configuration Release
+      - run: dotnet format --verify-no-changes --no-restore
+      - run: dotnet test --no-build --configuration Release
+
+  web:
+    runs-on: ubuntu-latest
+    container: node:26-alpine
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: npm ci --no-fund
+      # Type-checks, then builds into src/Studio/wwwroot.
+      - run: npm run build
+      - run: npm audit --omit=dev --audit-level=high
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build --tag pdfomnibus-studio:ci .
+      - name: Start the image and convert a file
+        run: |
+          docker run --detach --name studio --publish 8080:8080 --memory 512m pdfomnibus-studio:ci
+          for i in $(seq 1 30); do curl --silent --fail http://localhost:8080/api/health && break; sleep 1; done
+          curl --silent --fail http://localhost:8080/ | grep --quiet '<div id="app">'
+          printf '<!DOCTYPE html><html><body><h1>Smoke test</h1></body></html>' > smoke.html
+          curl --silent --fail --output smoke.pdf --form "files=@smoke.html;type=text/html" http://localhost:8080/api/tools/html-to-pdf
+          curl --silent --fail --form "files=@smoke.pdf;type=application/pdf" http://localhost:8080/api/tools/pdf-to-text | grep --quiet "Smoke test"
+          test "$(docker inspect --format '{{.Config.User}}' pdfomnibus-studio:ci)" != ""
+      - if: failure()
+        run: docker logs studio

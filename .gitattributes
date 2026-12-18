@@ -1,0 +1,8 @@
+# Store text with LF in the repo and check it out with LF everywhere, whatever core.autocrlf says.
+* text=auto eol=lf
+
+*.pdf binary
+*.png binary
+*.ico binary
+*.pfx binary
+*.p12 binary
