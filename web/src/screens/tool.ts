@@ -79,7 +79,7 @@ export function showResult(tool: ToolInfo, output: ToolOutput): Child[] {
     case "pdf-to-text":
       return text(output);
     default:
-      return resultHead(output, doneLabel(tool.id), ...details(tool.id, report));
+      return resultHead(output, doneLabel(tool.id, report), ...details(tool.id, report));
   }
 }
 
@@ -128,6 +128,11 @@ export function details(id: string, report: Record<string, unknown>): Child[] {
 
   if ((id === "watermark" || id === "stamp" || id === "page-numbers" || id === "crop") && typeof report.pages === "number") {
     lines.push(h("p", {}, `On ${plural(report.pages, "page")}.`));
+  }
+
+  if (id === "ocr" && report.pages === 0) {
+    // No page was read: why is the result itself, not a note under "0 words found".
+    return warnings.map((w) => h("p", {}, w));
   }
 
   if (id === "ocr" && typeof report.pages === "number" && typeof report.words === "number") {
