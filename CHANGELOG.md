@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-18)
 
 - Office to PDF: Word (.docx, .doc), Excel (.xlsx, .xls), PowerPoint (.pptx, .ppt), OpenDocument (.odt, .ods, .odp),
   RTF and CSV files, with LibreOffice. A CSV file is split by the separator its first line uses. Optionally, each
@@ -11,8 +11,9 @@
   too. Pages that already have text are left as they are unless asked; several languages at once; large pages are
   read at fewer dots per inch. Up to `Studio__MaxOcrPages` (200) pages a request.
 - A second Docker image, `ghcr.io/inferenceailab/pdfomnibus-studio:full` (about 1 GB), with LibreOffice and fonts
-  with the widths of Calibri, Cambria, Arial and Times New Roman, and Tesseract with seven languages. In the small image, tools that need a program it
-  doesn't have are listed as not on this server, and the API answers 501 with where to get them.
+  with the widths of Calibri, Cambria, Arial and Times New Roman, and Tesseract with seven languages. In the small
+  image, tools that need a program it doesn't have are listed as not on this server, and the API answers 501 with
+  where to get them.
 - Settings `Studio__Soffice`, `Studio__Tesseract`, `Studio__Pdftoppm`, `Studio__MaxOcrPages` and
   `Studio__ProgramTimeoutSeconds`. Outside programs are stopped when the caller goes away.
 
