@@ -11,6 +11,7 @@ const actions: Record<string, [button: string, done: string]> = {
   watermark: ["Add watermark", "Watermark added"],
   stamp: ["Add stamp", "Stamp added"],
   "page-numbers": ["Add page numbers", "Page numbers added"],
+  pipeline: ["Run the steps", "Steps done"],
   metadata: ["Save metadata", "Metadata saved"],
   attach: ["Attach files", "Files attached"],
   "extract-attachments": ["Get attached files", "Attached files saved"],

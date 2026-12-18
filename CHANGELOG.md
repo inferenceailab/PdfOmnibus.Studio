@@ -17,3 +17,5 @@ The first version: a web app and HTTP API on PdfOmnibus 2.1.0, in one Docker ima
 - Forms: fill in a form, flatten. Values in Chinese, Japanese, Korean, Greek or Cyrillic are drawn in a fallback font
   (`Studio__FallbackFonts`; the Docker image has WenQuanYi Micro Hei), so they can be flattened too.
 - Convert: HTML to PDF, PDF to text, PDF info.
+- Automate: several tools in a row, up to 10, in one request; checked before any runs. In the web app, steps are
+  added, ordered and set up on one page.

@@ -10,17 +10,19 @@ import { h, replace } from "./dom";
 import { fillFormScreen } from "./screens/fill-form";
 import { homeScreen } from "./screens/home";
 import { organizeScreen } from "./screens/organize";
+import { pipelineScreen } from "./screens/pipeline";
 import { redactScreen } from "./screens/redact";
 import { toolScreen } from "./screens/tool";
 import { problemBox } from "./ui";
 
 const app = document.getElementById("app")!;
 
-const screens: Record<ToolInfo["screen"], (root: HTMLElement, tool: ToolInfo) => void> = {
+const screens: Record<ToolInfo["screen"], (root: HTMLElement, tool: ToolInfo, tools: ToolInfo[]) => void> = {
   generic: toolScreen,
   organize: organizeScreen,
   redact: redactScreen,
   "fill-form": fillFormScreen,
+  pipeline: pipelineScreen,
 };
 
 // Routes: #/ for the tools, #/tool/{id} for one tool. Hash routes need nothing from the server.
@@ -37,7 +39,7 @@ async function route(): Promise<void> {
   const tool = tools.find((t) => t.id === id);
   if (tool) {
     document.title = `${tool.name} – PdfOmnibus Studio`;
-    screens[tool.screen](app, tool);
+    screens[tool.screen](app, tool, tools);
   } else {
     document.title = "PdfOmnibus Studio";
     homeScreen(app, tools);

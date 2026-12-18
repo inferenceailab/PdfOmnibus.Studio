@@ -76,6 +76,9 @@ internal sealed class ToolRequest(
     /// <summary>A file sent in a field of its own, such as the certificate to sign with: the first, if several came.</summary>
     public InputFile? OptionFile(string name) => optionFiles.TryGetValue(name, out List<InputFile>? files) ? files[0] : null;
 
+    /// <summary>The names of the fields files came in, other than "files".</summary>
+    public IEnumerable<string> OptionFileFields => optionFiles.Keys;
+
     /// <summary>Every file sent in a field, in the order they came.</summary>
     public IReadOnlyList<InputFile> OptionFiles(string name) => optionFiles.TryGetValue(name, out List<InputFile>? files) ? files : [];
 

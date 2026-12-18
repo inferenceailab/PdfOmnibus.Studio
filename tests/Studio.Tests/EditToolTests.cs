@@ -175,7 +175,7 @@ public sealed class EditToolTests(StudioFactory factory) : IClassFixture<StudioF
         return counter.Count;
     }
 
-    private sealed class ImageCounter : IContentListener
+    internal sealed class ImageCounter : IContentListener
     {
         public int Count { get; private set; }
 

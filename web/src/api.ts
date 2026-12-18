@@ -28,7 +28,7 @@ export interface ToolInfo {
   minFiles: number;
   maxFiles: number;
   output: "pdf" | "zip" | "json" | "text";
-  screen: "generic" | "organize" | "redact" | "fill-form";
+  screen: "generic" | "organize" | "redact" | "fill-form" | "pipeline";
   hidden: boolean;
   options: ToolOption[];
 }
