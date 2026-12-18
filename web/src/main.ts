@@ -12,7 +12,7 @@ import { homeScreen } from "./screens/home";
 import { organizeScreen } from "./screens/organize";
 import { pipelineScreen } from "./screens/pipeline";
 import { redactScreen } from "./screens/redact";
-import { toolScreen } from "./screens/tool";
+import { toolScreen, unavailableScreen } from "./screens/tool";
 import { problemBox } from "./ui";
 
 const app = document.getElementById("app")!;
@@ -39,7 +39,7 @@ async function route(): Promise<void> {
   const tool = tools.find((t) => t.id === id);
   if (tool) {
     document.title = `${tool.name} – PdfOmnibus Studio`;
-    screens[tool.screen](app, tool, tools);
+    (tool.unavailable ? unavailableScreen : screens[tool.screen])(app, tool, tools);
   } else {
     document.title = "PdfOmnibus Studio";
     homeScreen(app, tools);

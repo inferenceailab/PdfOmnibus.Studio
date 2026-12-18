@@ -58,8 +58,8 @@ export function notice(kind: "good" | "bad" | "plain", text: Child, ...more: Chi
 /** The light table: drop files on it or choose them. Calls back with the whole list whenever it changes. */
 export function dropArea(tool: ToolInfo, onChange: (files: File[]) => void, options: { listFiles?: boolean } = {}): HTMLElement {
   const multiple = tool.maxFiles > 1;
-  const accept = tool.accepts === "html" ? ".html,.htm,text/html" : ".pdf,application/pdf";
-  const kind = tool.accepts === "html" ? "an HTML file" : multiple ? "PDFs" : "a PDF";
+  const accept = tool.fileTypes;
+  const kind = tool.accepts === "html" ? "an HTML file" : tool.accepts === "office" ? "a Word, Excel or PowerPoint file" : multiple ? "PDFs" : "a PDF";
   let files: File[] = [];
 
   const input = h("input", { type: "file", accept, multiple, class: "visually-hidden", id: `${tool.id}-files` });

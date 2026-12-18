@@ -24,12 +24,16 @@ export interface ToolInfo {
   name: string;
   category: string;
   description: string;
-  accepts: "pdf" | "html";
+  accepts: "pdf" | "html" | "office";
+  /** What the file picker offers, such as ".pdf,application/pdf". */
+  fileTypes: string;
   minFiles: number;
   maxFiles: number;
   output: "pdf" | "zip" | "json" | "text";
   screen: "generic" | "organize" | "redact" | "fill-form" | "pipeline";
   hidden: boolean;
+  /** Why the tool can't run on this server, such as a program it needs that isn't there. */
+  unavailable?: string;
   options: ToolOption[];
 }
 

@@ -44,7 +44,7 @@ internal sealed class PipelineTool(Func<string, IPdfTool?> find) : IPdfTool
         {
             ToolInfo info = tools[i].Info;
             string step = $"Step {i + 1} ({info.Name})";
-            var stepRequest = new ToolRequest(files, Values(steps[i], step), OptionFiles(request, i + 1), request.Limits);
+            var stepRequest = new ToolRequest(files, Values(steps[i], step), OptionFiles(request, i + 1), request.Limits, request.Cancellation);
             try
             {
                 result = tools[i].Run(stepRequest);
@@ -95,6 +95,11 @@ internal sealed class PipelineTool(Func<string, IPdfTool?> find) : IPdfTool
 
             ToolInfo info = tool.Info;
             string step = $"Step {i + 1} ({info.Name})";
+            if (info.Unavailable is { } why)
+            {
+                throw new ToolException($"{step}: {why}");
+            }
+
             if (i == 0 && (fileCount < info.MinFiles || fileCount > info.MaxFiles))
             {
                 string wanted = info.MinFiles == info.MaxFiles ? $"{info.MinFiles}" : $"{info.MinFiles} to {info.MaxFiles}";
@@ -108,7 +113,7 @@ internal sealed class PipelineTool(Func<string, IPdfTool?> find) : IPdfTool
 
             if (i > 0 && info.Accepts != FileKind.Pdf)
             {
-                throw new ToolException($"{step} takes an HTML file, so it can only be the first step.");
+                throw new ToolException($"{step} takes {(info.Accepts == FileKind.Html ? "an HTML file" : "an Office file")}, so it can only be the first step.");
             }
 
             if (i < steps.Count - 1 && info.Output != "pdf")

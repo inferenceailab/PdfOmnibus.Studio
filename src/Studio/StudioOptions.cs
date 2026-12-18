@@ -28,5 +28,17 @@ internal sealed class StudioOptions
     /// <summary>The fonts of <see cref="FallbackFonts"/>, read once at startup.</summary>
     internal IReadOnlyList<FontSource> FormFonts { get; set; } = [];
 
+    /// <summary>LibreOffice's soffice, for Office to PDF: a name on the PATH or a full path.</summary>
+    public string Soffice { get; set; } = "soffice";
+
+    /// <summary>Poppler's pdftoppm, which draws pages for OCR.</summary>
+    public string Pdftoppm { get; set; } = "pdftoppm";
+
+    /// <summary>Tesseract, for OCR.</summary>
+    public string Tesseract { get; set; } = "tesseract";
+
+    /// <summary>How long one run of an outside program may take before it is stopped.</summary>
+    public int ProgramTimeoutSeconds { get; set; } = 180;
+
     public long MaxRequestBytes => MaxUploadMegabytes * 1024L * 1024L;
 }

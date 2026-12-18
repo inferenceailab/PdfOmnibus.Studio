@@ -41,6 +41,11 @@ export function toolScreen(root: HTMLElement, tool: ToolInfo): void {
   sync();
 }
 
+/** A tool this server can't run: why, instead of a place to drop files. */
+export function unavailableScreen(root: HTMLElement, tool: ToolInfo): void {
+  toolPage(root, tool, notice("bad", tool.unavailable ?? "This tool can't run on this server."));
+}
+
 /** Fills options such as a title with what the chosen file holds, read by the info tool. */
 async function prefill(tool: ToolInfo, form: OptionsForm, file: File | undefined, current: () => File | undefined): Promise<void> {
   if (!tool.options.some((o) => o.prefill)) {

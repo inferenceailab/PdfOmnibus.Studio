@@ -25,7 +25,7 @@ public sealed class ApiTests(StudioFactory factory) : IClassFixture<StudioFactor
         string json = await _client.GetStringAsync("/api/tools");
         System.Text.Json.JsonElement tools = System.Text.Json.JsonDocument.Parse(json).RootElement;
 
-        Assert.Equal(new ToolCatalog().All.Count, tools.GetArrayLength());
+        Assert.Equal(factory.Services.GetRequiredService<ToolCatalog>().All.Count, tools.GetArrayLength());
         System.Text.Json.JsonElement split = tools.EnumerateArray().Single(t => t.GetProperty("id").GetString() == "split");
         Assert.Equal("zip", split.GetProperty("output").GetString());
         Assert.Equal("choice", split.GetProperty("options")[0].GetProperty("kind").GetString());

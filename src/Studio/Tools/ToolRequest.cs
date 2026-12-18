@@ -9,11 +9,15 @@ internal sealed class ToolRequest(
     IReadOnlyList<InputFile> files,
     IReadOnlyDictionary<string, string> values,
     IReadOnlyDictionary<string, List<InputFile>> optionFiles,
-    StudioOptions limits)
+    StudioOptions limits,
+    CancellationToken cancellation = default)
 {
     public IReadOnlyList<InputFile> Files => files;
 
     public StudioOptions Limits => limits;
+
+    /// <summary>Cancelled when the caller goes away: outside programs a tool runs are stopped then.</summary>
+    public CancellationToken Cancellation => cancellation;
 
     /// <summary>The one file of a tool that takes one.</summary>
     public InputFile File => files.Count == 1 ? files[0] : throw new ToolException("Send exactly one file.");

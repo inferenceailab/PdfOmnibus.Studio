@@ -1,10 +1,11 @@
 namespace PdfOmnibus.Studio.Tools;
 
-/// <summary>What a tool takes in: PDFs, or an HTML file.</summary>
+/// <summary>What a tool takes in: PDFs, an HTML file, or a Word, Excel, PowerPoint or OpenDocument file.</summary>
 internal enum FileKind
 {
     Pdf,
     Html,
+    Office,
 }
 
 /// <summary>How the web app asks for an option, and how the API reads it from the form.</summary>
@@ -68,6 +69,14 @@ internal sealed record ToolInfo(string Id, string Name, string Category, string 
 {
     public FileKind Accepts { get; init; } = FileKind.Pdf;
 
+    /// <summary>The file types the file picker offers.</summary>
+    public string FileTypes => Accepts switch
+    {
+        FileKind.Html => ".html,.htm,text/html",
+        FileKind.Office => OfficeToPdfTool.FileTypes,
+        _ => ".pdf,application/pdf",
+    };
+
     public int MinFiles { get; init; } = 1;
 
     public int MaxFiles { get; init; } = 1;
@@ -80,6 +89,12 @@ internal sealed record ToolInfo(string Id, string Name, string Category, string 
 
     /// <summary>Called by the web app's own screens, not listed on the home page.</summary>
     public bool Hidden { get; init; }
+
+    /// <summary>
+    /// Why the tool can't run on this server, such as a program it needs that isn't there; null when it can. The API
+    /// answers 501 with this sentence.
+    /// </summary>
+    public string? Unavailable { get; init; }
 
     public IReadOnlyList<ToolOption> Options { get; init; } = [];
 }

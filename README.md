@@ -22,7 +22,18 @@ image comes with a build provenance attestation, which shows it was built from t
 gh attestation verify oci://ghcr.io/inferenceailab/pdfomnibus-studio:0.1.0 --repo inferenceailab/PdfOmnibus.Studio
 ```
 
-To build the image yourself: `docker build -t pdfomnibus-studio .`
+For Office to PDF, run the full image instead. It adds LibreOffice and fonts that stand in for Calibri, Cambria,
+Arial and Times New Roman with the same widths. It is about 1 GB, runs on Ubuntu rather than the chiseled image, still
+as a non-root user, and uses about 200 MB of memory while LibreOffice converts a file (two at a time at most). Its tags end in `-full` (`0.2.0-full`,
+`0.2-full`), and `full` is the newest:
+
+```sh
+docker run --rm -p 8080:8080 ghcr.io/inferenceailab/pdfomnibus-studio:full
+```
+
+In the small image, tools that need LibreOffice are listed as not on this server, and the API answers 501.
+
+To build the images yourself: `docker build -t pdfomnibus-studio .`, and `--target full` for the full one.
 
 ## Tools
 
@@ -33,7 +44,7 @@ To build the image yourself: `docker build -t pdfomnibus-studio .`
 | Layout | Crop (to the content or by margins), page size, pages per sheet, booklet |
 | Security | Redact, add a password, remove a password, sign with a certificate, check signatures, clean up |
 | Forms | Fill in a form, flatten |
-| Convert | HTML to PDF, PDF to text, PDF info |
+| Convert | HTML to PDF, Office to PDF (Word, Excel, PowerPoint, OpenDocument, RTF, CSV; full image), PDF to text, PDF info |
 | Automate | Several tools in a row, such as crop, then number the pages, then add a password |
 
 ![Redaction: areas drawn on the page and text to remove](docs/redact.png)
@@ -88,12 +99,23 @@ Set these as environment variables, such as `-e Studio__MaxUploadMegabytes=250` 
 | `Studio__MaxPages` | 5000 | The pages of any one file |
 | `Studio__MaxConcurrentJobs` | the number of CPUs, at least 2 | Tools running at the same time |
 | `Studio__MaxQueuedJobs` | 50 | Requests waiting for a free slot; more get status 503 |
+| `Studio__ProgramTimeoutSeconds` | 180 | How long one run of LibreOffice may take before it is stopped |
+| `Studio__Soffice` | `soffice` | LibreOffice's program, by name on the `PATH` or by full path. Without it, Office to PDF is listed as unavailable |
 | `Studio__FallbackFonts__0`, `__1`, … | WenQuanYi Micro Hei in the Docker image, none otherwise | Font files (.ttf, .otf, .ttc) for form field values Helvetica can't show, such as Chinese, Japanese, Korean, Greek or Cyrillic text. Each value takes the first font with all its characters. Without one, such values are left to PDF viewers and can't be flattened. Text that runs right to left or needs shaping (Arabic, Hebrew, Devanagari, Thai) is always left to viewers. |
 
 ## Security
 
 - Uploaded files stay in memory and are gone when the response is sent. Nothing is written to disk or logged, apart
-  from the type of an unexpected error.
+  from the type of an unexpected error. Office to PDF is the exception: LibreOffice reads and writes files, in a
+  folder of the request's own that only the server's user can open, deleted when the request ends. To keep those
+  off the disk too, give the container a memory-backed `/tmp`: `--tmpfs /tmp`.
+- Office to PDF hands each file only to the reader its type names (a .docx file to the Word reader, never to
+  another), after checking that it starts the way that type does. LibreOffice starts with a new profile for each file
+  in which macros, Python and embedded objects are off and links aren't updated, and every web address a document
+  names goes to a proxy that isn't there. Tests check that a picture linked by URL or by path on the server doesn't
+  reach the PDF. LibreOffice gets none of the server's environment variables, and is stopped after
+  `Studio__ProgramTimeoutSeconds` or when the caller goes away. LibreOffice is a large program that reads many old
+  formats: run the full image only where you need it.
 - HTML to PDF loads nothing from the network or the disk: every image, font and stylesheet named by URL goes through
   a loader that gives none. An image by URL stops the conversion; fonts and stylesheets by URL are left out with a
   warning. Use `data:` URLs instead.
@@ -113,10 +135,13 @@ cd web && npm install && npm run dev     # the web app, on http://localhost:5173
 dotnet test                              # the server's tests
 ```
 
+Tests that need LibreOffice run when `soffice` is on the `PATH`, and are skipped otherwise; CI runs them with it.
+
 `npm run build` type-checks the web app and builds it into `src/Studio/wwwroot`, where the server serves it from.
 
 To release a version: set `Version` in `Directory.Build.props`, give it a dated section in `CHANGELOG.md`, merge, then
-push the tag (`git tag v0.1.0 && git push origin v0.1.0`). CI then publishes the image and creates the GitHub release.
+push the tag (`git tag v0.1.0 && git push origin v0.1.0`). CI then publishes both images and creates the GitHub
+release.
 
 ## License
 

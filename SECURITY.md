@@ -13,7 +13,9 @@ Useful to include: the version or commit, a file or request that shows the probl
 For example:
 
 - a request or file that makes Studio crash, hang, or use unbounded memory, CPU or disk;
-- a way to make Studio read local files or reach other servers, for example through HTML to PDF;
+- a way to make Studio read local files or reach other servers, for example through HTML to PDF, or through a
+  document Office to PDF converts in the full image;
+- a document that makes LibreOffice run a macro or other code in the full image;
 - uploaded files or their content showing up on disk, in logs, or in another user's response;
 - redaction that leaves removed text, images or metadata readable in the result;
 - signature checks that report a changed or wrongly signed file as valid;

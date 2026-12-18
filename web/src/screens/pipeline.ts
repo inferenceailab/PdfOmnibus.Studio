@@ -22,7 +22,7 @@ interface Step {
  * of them, so they aren't offered here.
  */
 export function pipelineScreen(root: HTMLElement, pipeline: ToolInfo, tools: ToolInfo[]): void {
-  const usable = tools.filter((t) => !t.hidden && t.screen === "generic" && t.accepts === "pdf");
+  const usable = tools.filter((t) => !t.hidden && !t.unavailable && t.screen === "generic" && t.accepts === "pdf");
   let files: File[] = [];
   let steps: Step[] = [];
   let next = 1;
