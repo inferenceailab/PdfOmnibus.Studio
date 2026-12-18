@@ -73,7 +73,16 @@ function details(id: string, report: Record<string, unknown>): Child[] {
     lines.push(h("p", {}, `${plural(report.flattened, "field or comment", "fields and comments")} drawn into the pages.`));
   }
 
-  if ((id === "watermark" || id === "stamp" || id === "page-numbers") && typeof report.pages === "number") {
+  if (id === "pages-per-sheet" && typeof report.sheets === "number") {
+    lines.push(h("p", {}, `${plural(report.sheets, "sheet")}.`));
+  }
+
+  if (id === "booklet" && typeof report.sheets === "number") {
+    const blank = typeof report.blankPages === "number" && report.blankPages > 0 ? ` with ${plural(report.blankPages, "blank page")} at the end` : "";
+    lines.push(h("p", {}, `${plural(report.sheets, "sheet")}${blank}. Print on both sides, flipping on the short edge, then fold the stack in half.`));
+  }
+
+  if ((id === "watermark" || id === "stamp" || id === "page-numbers" || id === "crop") && typeof report.pages === "number") {
     lines.push(h("p", {}, `On ${plural(report.pages, "page")}.`));
   }
 

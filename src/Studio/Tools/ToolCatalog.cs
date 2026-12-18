@@ -11,6 +11,7 @@ internal sealed class ToolCatalog
         [
             new MergeTool(), new SplitTool(), new OrganizeTool(), new RotateTool(), new RemovePagesTool(), new ExtractPagesTool(), new PageLabelsTool(),
             new WatermarkTool(), new StampTool(), new PageNumbersTool(),
+            new CropTool(), new PageSizeTool(), new PagesPerSheetTool(), new BookletTool(),
             new RedactTool(), new ProtectTool(), new UnlockTool(), new SignTool(), new VerifySignaturesTool(), new SanitizeTool(),
             new FillFormTool(), new FlattenTool(), new FormFieldsTool(),
             new HtmlToPdfTool(), new PdfToTextTool(), new InfoTool(),

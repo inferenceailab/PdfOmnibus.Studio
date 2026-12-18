@@ -8,6 +8,7 @@ internal static class Categories
     public const string Security = "Security";
     public const string Forms = "Forms";
     public const string Edit = "Edit";
+    public const string Layout = "Layout";
     public const string Convert = "Convert";
 }
 
