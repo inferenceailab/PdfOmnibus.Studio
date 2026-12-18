@@ -47,6 +47,15 @@ internal sealed record ToolOption(string Name, string Label, OptionKind Kind)
     /// <summary>Shown only while another option has a value, as "mode=every".</summary>
     public string? When { get; init; }
 
+    /// <summary>For <see cref="OptionKind.File"/>: several files may be sent in the field.</summary>
+    public bool Multiple { get; init; }
+
+    /// <summary>
+    /// The field of the info tool's answer the web app fills this option with when a file is chosen, such as
+    /// "title". The option is then always sent, empty too, so that emptying it can mean "remove".
+    /// </summary>
+    public string? Prefill { get; init; }
+
     /// <summary>For <see cref="OptionKind.Number"/>: the smallest and largest value the tool takes.</summary>
     public int? Min { get; init; }
 

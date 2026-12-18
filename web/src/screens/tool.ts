@@ -1,6 +1,6 @@
 import { ProblemError, runTool, type ToolInfo, type ToolOutput } from "../api";
 import { h, type Child } from "../dom";
-import { dropArea, notice, optionsForm, resultHead, runner, toolPage } from "../ui";
+import { dropArea, notice, optionsForm, resultHead, runner, toolPage, type OptionsForm } from "../ui";
 import { buttonLabel, doneLabel, plural } from "../words";
 
 /** Most tools: files on the left, options on the right, the result below. */
@@ -32,12 +32,36 @@ export function toolScreen(root: HTMLElement, tool: ToolInfo): void {
       dropArea(tool, (next) => {
         files = next;
         sync();
+        void prefill(tool, form, files[0], () => files[0]);
       }),
       h("aside", { class: "panel", "aria-label": "Options" }, form.element, button, hint, status),
     ),
     results,
   );
   sync();
+}
+
+/** Fills options such as a title with what the chosen file holds, read by the info tool. */
+async function prefill(tool: ToolInfo, form: OptionsForm, file: File | undefined, current: () => File | undefined): Promise<void> {
+  if (!tool.options.some((o) => o.prefill)) {
+    return;
+  }
+
+  form.prefill(null);
+  if (!file) {
+    return;
+  }
+
+  try {
+    const output = await runTool("info", [file], {});
+    if (current() !== file) {
+      return; // Another file was chosen meanwhile.
+    }
+
+    form.prefill(JSON.parse(await output.blob.text()) as Record<string, unknown>);
+  } catch {
+    // The tool itself will say what is wrong with the file.
+  }
 }
 
 export function showResult(tool: ToolInfo, output: ToolOutput): Child[] {
@@ -71,6 +95,20 @@ function details(id: string, report: Record<string, unknown>): Child[] {
 
   if ((id === "flatten" || id === "fill-form") && typeof report.flattened === "number" && report.flattened > 0) {
     lines.push(h("p", {}, `${plural(report.flattened, "field or comment", "fields and comments")} drawn into the pages.`));
+  }
+
+  if (id === "metadata" && Array.isArray(report.changed)) {
+    const changed = report.changed as string[];
+    lines.push(h("p", {}, changed.length > 0 ? `Changed: ${changed.join(", ")}.` : "Nothing changed: the fields held what the file holds."));
+  }
+
+  if (id === "attach" && typeof report.attached === "number") {
+    const replaced = typeof report.replaced === "number" && report.replaced > 0 ? `, ${plural(report.replaced, "of them replaces one", "of them replace ones")} with the same name` : "";
+    lines.push(h("p", {}, `${plural(report.attached, "file")} attached${replaced}. The PDF now carries ${plural(Number(report.attachments), "file")}.`));
+  }
+
+  if (id === "extract-attachments" && Array.isArray(report.files)) {
+    lines.push(h("p", {}, `${plural(report.files.length, "file")} in one ZIP file: ${(report.files as string[]).slice(0, 10).join(", ")}${report.files.length > 10 ? ", …" : ""}.`));
   }
 
   if (id === "pages-per-sheet" && typeof report.sheets === "number") {

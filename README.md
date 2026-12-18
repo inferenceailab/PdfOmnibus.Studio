@@ -21,7 +21,7 @@ non-root user on the chiseled .NET runtime image, which has no shell.
 | Category | Tools |
 | --- | --- |
 | Pages | Merge, split, organize pages (drag thumbnails, turn, take out), rotate, remove pages, extract pages, page labels |
-| Edit | Watermark (text or image), stamp (text or image, with the page number and date), page numbers |
+| Edit | Watermark (text or image), stamp (text or image, with the page number and date), page numbers, metadata, attach files, get attached files |
 | Layout | Crop (to the content or by margins), page size, pages per sheet, booklet |
 | Security | Redact, add a password, remove a password, sign with a certificate, check signatures, clean up |
 | Forms | Fill in a form, flatten |

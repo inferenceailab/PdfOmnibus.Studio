@@ -8,7 +8,7 @@ namespace PdfOmnibus.Studio.Tools;
 internal sealed class ToolRequest(
     IReadOnlyList<InputFile> files,
     IReadOnlyDictionary<string, string> values,
-    IReadOnlyDictionary<string, InputFile> optionFiles,
+    IReadOnlyDictionary<string, List<InputFile>> optionFiles,
     StudioOptions limits)
 {
     public IReadOnlyList<InputFile> Files => files;
@@ -73,8 +73,14 @@ internal sealed class ToolRequest(
         }
     }
 
-    /// <summary>A file sent in a field of its own, such as the certificate to sign with.</summary>
-    public InputFile? OptionFile(string name) => optionFiles.TryGetValue(name, out InputFile? file) ? file : null;
+    /// <summary>A file sent in a field of its own, such as the certificate to sign with: the first, if several came.</summary>
+    public InputFile? OptionFile(string name) => optionFiles.TryGetValue(name, out List<InputFile>? files) ? files[0] : null;
+
+    /// <summary>Every file sent in a field, in the order they came.</summary>
+    public IReadOnlyList<InputFile> OptionFiles(string name) => optionFiles.TryGetValue(name, out List<InputFile>? files) ? files : [];
+
+    /// <summary>A field as it was sent, even empty, or null when it wasn't: to tell "leave it" from "remove it".</summary>
+    public string? Raw(string name) => values.TryGetValue(name, out string? value) ? value : null;
 
     public PdfDocument Open(InputFile file, string? password = null) => Pdf.Open(file, password, limits);
 }
