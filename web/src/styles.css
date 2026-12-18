@@ -502,6 +502,16 @@ textarea {
   resize: vertical;
 }
 
+.field input[type="color"] {
+  width: 64px;
+  height: 40px;
+  padding: 3px;
+  border: 1.5px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  cursor: pointer;
+}
+
 .field .mono,
 .field textarea.mono {
   font-family: var(--mono);

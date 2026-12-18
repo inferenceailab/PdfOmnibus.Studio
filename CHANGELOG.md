@@ -6,6 +6,8 @@ The first version: a web app and HTTP API on PdfOmnibus 2.1.0, in one Docker ima
 
 - Pages: merge, split, organize pages, rotate, remove pages, extract pages, page labels.
 - Security: redact, add a password, remove a password, sign with a certificate, check signatures, clean up.
+- Edit: watermark, stamp, page numbers. Text Helvetica lacks comes from the fallback fonts; stamps and numbers go
+  where the page shows them, on turned and cropped pages too.
 - Forms: fill in a form, flatten. Values in Chinese, Japanese, Korean, Greek or Cyrillic are drawn in a fallback font
   (`Studio__FallbackFonts`; the Docker image has WenQuanYi Micro Hei), so they can be flattened too.
 - Convert: HTML to PDF, PDF to text, PDF info.
